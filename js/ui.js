@@ -29,7 +29,10 @@
     { id: 'wave-10',     icon: '🌊', name: 'راكب الأمواج',    desc: 'وصّل للموجة ١٠ في بلا نهاية' },
     { id: 'weekly-3',    icon: '🏆', name: 'نجم الأسبوع',    desc: 'كمّل كل مهام الأسبوع' },
     { id: 'hc-win',      icon: '💀', name: 'بلا رحمة',       desc: 'كمّل أي جيم في وضع بلا رحمة' },
-    { id: 'endless-20k', icon: '💎', name: 'ماراثون أسطوري',  desc: 'عدّي ٢٠ ألف نقطة في بلا نهاية' }
+    { id: 'endless-20k', icon: '💎', name: 'ماراثون أسطوري',  desc: 'عدّي ٢٠ ألف نقطة في بلا نهاية' },
+    { id: 'duel-first',  icon: '⚔️', name: 'أول نزال',        desc: 'العب أول تحدي من صاحبك' },
+    { id: 'duel-win-1',  icon: '🏅', name: 'أول انتصار',      desc: 'اكسب أول تحدي' },
+    { id: 'duel-streak-3', icon: '🔥', name: 'سيد النزالات',  desc: 'اكسب ٣ تحديات ورا بعض' }
   ];
 
   function checkAchievements(result, config, newUnlocks) {
@@ -64,6 +67,13 @@
     if (_wpicks.length && _wpicks.every(m => _wms.done.indexOf(m.k) !== -1)) tryUnlock('weekly-3');
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
     if (result && !result.failed && !isPractice && config && config.hardcore) tryUnlock('hc-win');
+    const _duels = d.duels || [];
+    const _dWins = _duels.filter(x => x.won).length;
+    let _dStreak = 0;
+    for (const x of _duels) { if (x.won) _dStreak++; else break; }
+    if (_duels.length >= 1) tryUnlock('duel-first');
+    if (_dWins >= 1) tryUnlock('duel-win-1');
+    if (_dStreak >= 3) tryUnlock('duel-streak-3');
   }
 
   /* تقدم الإنجازات المقفلة: [الحالي, الهدف] */
@@ -80,6 +90,9 @@
       case 'missions-10': return [d.missionsTotal || 0, 10];
       case 'scales-5':    return [Object.keys(d.scalesPlayed || {}).length, 5];
       case 'streak-3':    return [d.dailyStreak || 0, 3];
+      case 'duel-first':  return [(d.duels || []).length, 1];
+      case 'duel-win-1':  return [(d.duels || []).filter(x => x.won).length, 1];
+      case 'duel-streak-3': { let s = 0; for (const x of (d.duels || [])) { if (x.won) s++; else break; } return [s, 3]; }
       case 'endless-10k': return [d.endlessBest || 0, 10000];
       case 'endless-20k': return [d.endlessBest || 0, 20000];
       case 'wave-10':     return [d.endlessWave || 0, 10];
