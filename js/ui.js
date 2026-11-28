@@ -25,7 +25,9 @@
     { id: 'stars-30',    icon: '🌟', name: 'سماء النجوم',    desc: 'اجمع ٣٠ نجمة' },
     { id: 'weekly-first', icon: '🗓️', name: 'تحدّي الكبار',  desc: 'كمّل تحدي الأسبوع' },
     { id: 'missions-10', icon: '🎯', name: 'منفّذ المهام',   desc: 'كمّل ١٠ مهام يومية' },
-    { id: 'scales-5',    icon: '🎶', name: 'رحّالة المقامات', desc: 'العب على المقامات الخمسة كلها' }
+    { id: 'scales-5',    icon: '🎶', name: 'رحّالة المقامات', desc: 'العب على المقامات الخمسة كلها' },
+    { id: 'wave-10',     icon: '🌊', name: 'راكب الأمواج',    desc: 'وصّل للموجة ١٠ في بلا نهاية' },
+    { id: 'endless-20k', icon: '💎', name: 'ماراثون أسطوري',  desc: 'عدّي ٢٠ ألف نقطة في بلا نهاية' }
   ];
 
   function checkAchievements(result, config, newUnlocks) {
@@ -40,6 +42,8 @@
       if (result.maxCombo >= 100) tryUnlock('combo-100');
       if (config && config.dailyId) tryUnlock('daily-first');
       if (config && config.levelIndex === -2 && result.score >= 10000) tryUnlock('endless-10k');
+      if (config && config.levelIndex === -2 && result.score >= 20000) tryUnlock('endless-20k');
+      if (config && config.levelIndex === -2 && result.wave >= 10) tryUnlock('wave-10');
     }
     const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
     if (stars >= 15) tryUnlock('stars-15');
@@ -71,6 +75,8 @@
       case 'scales-5':    return [Object.keys(d.scalesPlayed || {}).length, 5];
       case 'streak-3':    return [d.dailyStreak || 0, 3];
       case 'endless-10k': return [d.endlessBest || 0, 10000];
+      case 'endless-20k': return [d.endlessBest || 0, 20000];
+      case 'wave-10':     return [d.endlessWave || 0, 10];
       default: return null;
     }
   }
@@ -815,16 +821,21 @@
       const lanes = result.lanes;
       let laneTxt = null;
       if (lanes && !result.failed) {
-        let worst = -1, worstRate = 1;
+        let worst = -1, worstRate = 1, best = -1, bestRate = 0;
         for (let li = 0; li < 4; li++) {
           const att = (lanes.hits[li] || 0) + (lanes.miss[li] || 0);
           if (att >= 4) {
             const rate = lanes.hits[li] / att;
             if (rate < worstRate) { worstRate = rate; worst = li; }
+            if (rate > bestRate) { bestRate = rate; best = li; }
           }
         }
+        if (best >= 0 && bestRate >= 0.97 && worst >= 0 && best !== worst) {
+          laneTxt = '💪 أقوى مسار عندك: ' + this.arNum(best + 1) + ' (' + this.arNum(Math.round(bestRate * 100)) + '٪)';
+        }
         if (worst >= 0 && worstRate < 0.85 && lanes.miss[worst] >= 2) {
-          laneTxt = '🎯 المسار ' + this.arNum(worst + 1) + ' هو أضعف مسار عندك — دقتك فيه ' + this.arNum(Math.round(worstRate * 100)) + '٪. ركّز عليه في الليالة الجاية.';
+          laneTxt = (laneTxt ? laneTxt + ' · ' : '') +
+            '🎯 أضعف مسار: ' + this.arNum(worst + 1) + ' — دقتك فيه ' + this.arNum(Math.round(worstRate * 100)) + '٪. ركّز عليه في الليالة الجاية.';
         }
       }
       if (laneTxt) { laneEl.textContent = laneTxt; laneEl.classList.remove('hidden'); }

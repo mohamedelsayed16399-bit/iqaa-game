@@ -637,3 +637,7 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
 .filter-chip { background: #ffffff10; color: #ffffffbb; border: 1px solid #ffffff1c; border-radius: 999px; padding: 4px 12px; font-size: .78rem; cursor: pointer; }
 .filter-chip.active { background: #ffd700; color: #1a0b00; border-color: #ffd700; font-weight: 700; }
 .acc-trend { display: block; margin: 4px auto; width: 100%; max-width: 320px; background: #ffffff08; border-radius: 10px; }
+
+/* أقوى وأضعف مسار في النتايج */
+.results-lanes { margin-top: 8px; font-size: .85rem; color: #ffffffcc; background: #ffffff0a; border-radius: 10px; padding: 7px 10px; }
+.results-lanes b { color: #ffd700; }
