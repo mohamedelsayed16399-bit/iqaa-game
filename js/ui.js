@@ -612,6 +612,17 @@
       off.value = s.offset;
       offVal.textContent = this.arNum(s.offset);
       flash.checked = !!s.flash;
+      const light = document.getElementById('set-light');
+      this.applyTheme(s.theme);
+      if (light) {
+        light.checked = s.theme === 'light';
+        light.addEventListener('change', () => {
+          const t = light.checked ? 'light' : 'dark';
+          IQAA.Store.updateSettings({ theme: t });
+          this.applyTheme(t);
+          this.toast(light.checked ? 'الشكل الفاتح شغال ☀️' : 'رجعنا للشكل الغامق 🌙');
+        });
+      }
       const prac = document.getElementById('set-practice');
       if (prac) {
         prac.checked = !!s.practice;
@@ -688,6 +699,10 @@
         document.getElementById('set-offset-val').textContent = this.arNum(ms);
         this.toast('اتظبط التعويض على ' + this.arNum(ms) + ' مللي ثانية ✅', 3000);
       }, (0.6 + beatsN * interval + 0.6) * 1000);
+    },
+
+    applyTheme(t) {
+      document.body.classList.toggle('light', t === 'light');
     },
 
     bindInstall() {

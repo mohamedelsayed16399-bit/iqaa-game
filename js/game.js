@@ -176,9 +176,12 @@
     resume() {
       if (!this.paused) return;
       this.els.pauseOverlay.classList.add('hidden');
-      if (this.player) this.player.resume();
-      this.paused = false;
-      this.lastFrame = performance.now();
+      /* عدّاد صغير قبل الرجوع عشان متخسرش وأنت مش مركّز */
+      this.runCountdown(() => {
+        if (this.player) this.player.resume();
+        this.paused = false;
+        this.lastFrame = performance.now();
+      });
     },
 
     stopAll() {

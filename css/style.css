@@ -472,3 +472,41 @@ html, body {
   pointer-events: none;
 }
 .hud-best.beaten { color: var(--gold); border-color: rgba(255,201,61,.6); animation: pulse 1s infinite; }
+
+/* ===== الشكل الفاتح ===== */
+body.light {
+  --bg: #f6f3ff;
+  --bg2: #ece5ff;
+  --card: #ffffff;
+  --card2: #f1ebff;
+  --text: #241a4d;
+  --muted: #6d6591;
+  --line: rgba(36,26,77,.16);
+}
+body.light .screen {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255,61,138,.12), transparent 60%),
+    radial-gradient(1000px 500px at 10% 110%, rgba(40,224,255,.12), transparent 60%),
+    linear-gradient(180deg, var(--bg2), var(--bg));
+}
+body.light .menu-card, body.light .level-card, body.light .res-item,
+body.light .prof-item, body.light .prof-row, body.light .ach-card,
+body.light .saved-beat, body.light .help-box, body.light .panel,
+body.light .practice-toggle, body.light .prof-rank, body.light .continue-card {
+  border-color: rgba(36,26,77,.14);
+}
+body.light .btn-ghost { background: rgba(36,26,77,.06); border-color: rgba(36,26,77,.18); color: var(--text); }
+body.light .btn-danger { color: #c22738; }
+body.light .logo { color: var(--text); }
+body.light .version-line, body.light .hint-small { color: var(--muted); }
+body.light .breakdown { color: var(--muted); }
+body.light .breakdown b { color: var(--text); }
+body.light .bd-bar, body.light .rank-bar { background: rgba(36,26,77,.1); }
+body.light .level-card.locked { opacity: .5; }
+body.light .level-card .level-name, body.light .level-card .level-meta { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
+body.light .level-card .diff-pill { text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+body.light .level-card.locked .level-name, body.light .level-card.locked .level-meta { color: var(--muted); text-shadow: none; }
+body.light .level-card.locked { background: var(--card) !important; }
+body.light .stars .off { opacity: .3; }
+body.light .tut-dot { background: rgba(36,26,77,.25); }
+body.light .tut-dot.on { background: var(--accent); }
