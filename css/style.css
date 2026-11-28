@@ -462,6 +462,7 @@ html, body {
 .continue-arrow { font-size: 16px; color: var(--accent2); }
 
 #tutorial { z-index: 60; }
+#calib-overlay { z-index: 60; }
 
 /* ===== هدف بلا نهاية ===== */
 .hud-best {
@@ -698,3 +699,12 @@ body.has-kbd .kbd-hint { display: block; }
 .duel-sum-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
 .duel-sum-fill { height: 100%; background: linear-gradient(90deg, #3ddc97, #ffc53d); border-radius: 999px; transition: width 0.5s ease; }
 .duel-streak { font-size: 12px; margin-top: 5px; color: #ffc53d; }
+
+/* معايرة التوقيت */
+.calib-panel { text-align: center; max-width: 320px; }
+.calib-panel h3 { margin: 0 0 8px; }
+.calib-panel p { font-size: 13px; opacity: 0.85; }
+.calib-pad { display: block; width: 150px; height: 150px; margin: 16px auto 10px; border-radius: 50%; border: 3px solid var(--accent, #ff3d8a); background: rgba(255,61,138,0.12); color: inherit; font-size: 17px; font-family: inherit; cursor: pointer; transition: transform 0.09s ease, background 0.09s ease; touch-action: manipulation; }
+.calib-pad.pulse { transform: scale(1.12); background: rgba(255,61,138,0.4); }
+.calib-count { font-size: 14px; min-height: 20px; margin-bottom: 6px; }
+.calib-result { font-size: 14px; margin: 8px 0; color: #3ddc97; }

@@ -1170,6 +1170,84 @@
       }
     },
 
+    /* ---------- معايرة التوقيت ---------- */
+    startCalibration() {
+      IQAA.Audio.init();
+      const eng = IQAA.Audio;
+      if (!eng.ctx) { this.toast('الصوت مش متاح على الجهاز ده ❌'); return; }
+      const ov = document.getElementById('calib-overlay');
+      const pad = document.getElementById('calib-pad');
+      const countEl = document.getElementById('calib-count');
+      const resEl = document.getElementById('calib-result');
+      resEl.classList.add('hidden');
+      resEl.textContent = '';
+      ov.classList.remove('hidden');
+      const N = 16, STEP = 0.65;
+      const t0 = eng.now() + 1.2;
+      this._calib = { ticks: [], taps: [], timers: [] };
+      for (let k = 0; k < N; k++) {
+        const tk = t0 + k * STEP;
+        this._calib.ticks.push(tk);
+        const delay = Math.max(0, (tk - eng.now()) * 1000);
+        this._calib.timers.push(setTimeout(() => {
+          eng.sfxTick(k % 4 === 0);
+          countEl.textContent = this.arNum(k + 1) + ' / ' + this.arNum(N);
+          pad.classList.add('pulse');
+          setTimeout(() => pad.classList.remove('pulse'), 120);
+        }, delay));
+      }
+      this._calib.timers.push(setTimeout(() => this.finishCalibration(), (t0 + N * STEP - eng.now()) * 1000));
+      pad.onpointerdown = () => {
+        if (!this._calib) return;
+        this._calib.taps.push(eng.now());
+        pad.classList.add('pulse');
+        setTimeout(() => pad.classList.remove('pulse'), 90);
+      };
+    },
+
+    stopCalibration() {
+      if (this._calib) {
+        this._calib.timers.forEach(clearTimeout);
+        this._calib = null;
+      }
+      document.getElementById('calib-overlay').classList.add('hidden');
+    },
+
+    finishCalibration() {
+      if (!this._calib) return;
+      const c = this._calib;
+      this._calib = null;
+      const resEl = document.getElementById('calib-result');
+      /* كل ضغطة بتتنسب لأقرب نغمة */
+      const diffs = [];
+      for (const tap of c.taps) {
+        let best = null, bestD = 1e9;
+        for (const tk of c.ticks) {
+          const dd = Math.abs(tap - tk);
+          if (dd < bestD) { bestD = dd; best = tap - tk; }
+        }
+        if (bestD < 0.32) diffs.push(best);
+      }
+      if (diffs.length < 8) {
+        resEl.textContent = 'ضغطات قليلة أو مش منتظمة — جرب تاني ودوس مع كل نغمة 🎵';
+        resEl.classList.remove('hidden');
+        this._calib = null;
+        return;
+      }
+      diffs.sort((a, b) => a - b);
+      const mid = diffs.slice(Math.floor(diffs.length * 0.2), Math.ceil(diffs.length * 0.8));
+      const mean = mid.reduce((a, b) => a + b, 0) / mid.length;
+      const ms = Math.max(-300, Math.min(300, Math.round(mean * 1000)));
+      const st = IQAA.Store.get().settings;
+      st.offset = ms;
+      IQAA.Store.save();
+      resEl.textContent = Math.abs(ms) < 15
+        ? 'توقيتك مظبوط أصلًا! ✅ (' + this.arNum(ms) + ' مللي ثانية)'
+        : 'التأخير عندك حوالي ' + this.arNum(ms) + ' مللي ثانية — اتظبط تلقائيًا ✅';
+      resEl.classList.remove('hidden');
+      setTimeout(() => this.stopCalibration(), 2600);
+    },
+
     shareResult() {
       if (!this._lastResult) return;
       const { result } = this._lastResult;
@@ -1494,6 +1572,8 @@
         IQAA.Store.updateSettings({ speed: speed.value });
         this.toast('اتحفظت السرعة ✅');
       });
+      document.getElementById('btn-calibrate').addEventListener('click', () => this.startCalibration());
+      document.getElementById('calib-cancel').addEventListener('click', () => this.stopCalibration());
       document.getElementById('btn-export').addEventListener('click', () => {
         const code = IQAA.Store.exportData();
         const done = () => this.toast('كود النسخة الاحتياطية اتنسخ 📤 — خزّنه في مكان آمن');
