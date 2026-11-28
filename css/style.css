@@ -265,8 +265,16 @@ html, body {
 }
 .res-label { font-size: 12px; color: var(--muted); }
 .res-value { font-size: 24px; font-weight: 900; }
-.breakdown { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--muted); }
+.breakdown { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--muted); max-width: 320px; margin: 0 auto; }
 .breakdown b { color: var(--text); }
+.bd-bar { height: 8px; background: rgba(255,255,255,.08); border-radius: 4px; overflow: hidden; }
+.bd-fill { height: 100%; border-radius: 4px; }
+.bd-perfect { background: var(--gold); }
+.bd-good { background: var(--good); }
+.bd-ok { background: var(--accent2); }
+.bd-miss { background: var(--bad); }
+.logo { animation: logoPulse 2.4s ease-in-out infinite; }
+@keyframes logoPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.045); } }
 .newbest { color: var(--gold); font-weight: 800; font-size: 17px; animation: pulse 1.2s infinite; }
 .results-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 6px; }
 

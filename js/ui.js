@@ -16,7 +16,8 @@
     { id: 'maker-first', icon: '🥁', name: 'صانع الإيقاع',   desc: 'احفظ أول إيقاع من صنعك' },
     { id: 'daily-first', icon: '📅', name: 'مواظب',          desc: 'العب تحدي اليوم' },
     { id: 'endless-10k', icon: '♾️', name: 'ماراثون',        desc: 'عدّي ١٠ آلاف نقطة في بلا نهاية' },
-    { id: 'hold-10',     icon: '🤝', name: 'إيد ثابتة',      desc: 'أكمل ١٠ نغمات مطوّلة' }
+    { id: 'hold-10',     icon: '🤝', name: 'إيد ثابتة',      desc: 'أكمل ١٠ نغمات مطوّلة' },
+    { id: 'beat-summit', icon: '🏔️', name: 'قاهر القمة',     desc: 'عدّي مستوى «القمة» الأخير' }
   ];
 
   function checkAchievements(result, config, newUnlocks) {
@@ -35,6 +36,7 @@
     if (stars >= 15) tryUnlock('stars-15');
     if (d.beats.length >= 1) tryUnlock('maker-first');
     if ((d.holdCount || 0) >= 10) tryUnlock('hold-10');
+    if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
   }
 
   /* ---------- الرتب ---------- */
@@ -152,6 +154,7 @@
         const best = d.bests[lv.id];
         const card = document.createElement('button');
         card.className = 'level-card' + (locked ? ' locked' : '');
+        if (!locked) card.style.background = 'linear-gradient(160deg, ' + lv.theme[1] + 'cc, ' + lv.theme[0] + 'e6)';
         let stars = '';
         for (let s = 0; s < 3; s++) stars += '<span class="' + (best && best.stars > s ? '' : 'off') + '">★</span>';
         card.innerHTML =
@@ -281,11 +284,13 @@
       }
       document.getElementById('res-best').textContent = this.arNum(bestVal);
       const bd = document.getElementById('results-breakdown');
+      const tot = Math.max(1, result.counts.perfect + result.counts.good + result.counts.ok + result.counts.miss);
+      const bar = (v, cls) => '<div class="bd-bar"><div class="bd-fill ' + cls + '" style="width:' + Math.round(v / tot * 100) + '%"></div></div>';
       bd.innerHTML =
-        '<span>مثالية <b>' + this.arNum(result.counts.perfect) + '</b></span>' +
-        '<span>جيدة <b>' + this.arNum(result.counts.good) + '</b></span>' +
-        '<span>مقبولة <b>' + this.arNum(result.counts.ok) + '</b></span>' +
-        '<span>فائتة <b>' + this.arNum(result.counts.miss) + '</b></span>';
+        '<span>مثالية <b>' + this.arNum(result.counts.perfect) + '</b></span>' + bar(result.counts.perfect, 'bd-perfect') +
+        '<span>جيدة <b>' + this.arNum(result.counts.good) + '</b></span>' + bar(result.counts.good, 'bd-good') +
+        '<span>مقبولة <b>' + this.arNum(result.counts.ok) + '</b></span>' + bar(result.counts.ok, 'bd-ok') +
+        '<span>فائتة <b>' + this.arNum(result.counts.miss) + '</b></span>' + bar(result.counts.miss, 'bd-miss');
       /* خبرة */
       const xpGain = Math.round(result.score / 10);
       const oldXp = IQAA.Store.get().xp || 0;
