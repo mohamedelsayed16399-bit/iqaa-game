@@ -205,7 +205,7 @@
         if (!this.hasAnyCell()) { IQAA.UI.toast('ركّب إيقاع الأول — دوس على المربعات'); return; }
         const song = this.toSong('إيقاعك الخاص');
         this.stop();
-        IQAA.UI.startCustomLevel(song, 'إيقاعك الخاص');
+        IQAA.UI.startCustomLevel(song, 'إيقاعك الخاص', this.els.scale.value);
       });
     },
 
@@ -503,7 +503,7 @@
         btnPlay.textContent = '🎮 العب';
         btnPlay.addEventListener('click', () => {
           this.stop();
-          IQAA.UI.startCustomLevel(this.toSong(b.name, b), b.name);
+          IQAA.UI.startCustomLevel(this.toSong(b.name, b), b.name, b.scale);
         });
         const btnDel = document.createElement('button');
         btnDel.className = 'btn btn-danger';

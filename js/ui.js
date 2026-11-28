@@ -24,7 +24,8 @@
     { id: 'combo-200',   icon: '💫', name: 'عاصفة الكومبو',  desc: 'وصّل لكومبو ٢٠٠' },
     { id: 'stars-30',    icon: '🌟', name: 'سماء النجوم',    desc: 'اجمع ٣٠ نجمة' },
     { id: 'weekly-first', icon: '🗓️', name: 'تحدّي الكبار',  desc: 'كمّل تحدي الأسبوع' },
-    { id: 'missions-10', icon: '🎯', name: 'منفّذ المهام',   desc: 'كمّل ١٠ مهام يومية' }
+    { id: 'missions-10', icon: '🎯', name: 'منفّذ المهام',   desc: 'كمّل ١٠ مهام يومية' },
+    { id: 'scales-5',    icon: '🎶', name: 'رحّالة المقامات', desc: 'العب على المقامات الخمسة كلها' }
   ];
 
   function checkAchievements(result, config, newUnlocks) {
@@ -51,6 +52,7 @@
     if ((d.missionsTotal || 0) >= 10) tryUnlock('missions-10');
     if (result && !isPractice && result.maxCombo >= 200) tryUnlock('combo-200');
     if (result && !isPractice && !result.failed && config && config.weeklyId) tryUnlock('weekly-first');
+    if (Object.keys(d.scalesPlayed || {}).length >= 5) tryUnlock('scales-5');
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
   }
 
@@ -66,6 +68,7 @@
       case 'combo-200':   return [d.bestComboEver || 0, 200];
       case 'stars-30':    return [stars, 30];
       case 'missions-10': return [d.missionsTotal || 0, 10];
+      case 'scales-5':    return [Object.keys(d.scalesPlayed || {}).length, 5];
       case 'streak-3':    return [d.dailyStreak || 0, 3];
       case 'endless-10k': return [d.endlessBest || 0, 10000];
       default: return null;
@@ -448,11 +451,11 @@
       const practice = !!IQAA.Store.get().settings.practice;
       const song = IQAA.generateSong(practice ? Object.assign({}, def, { bpm: Math.round(def.bpm * 0.75) }) : def);
       const best = IQAA.Store.best(def.id);
-      this.launch({ song, title: (practice ? '🎯 تدريب · ' : '') + def.name, levelIndex: i, theme: def.theme, practice, targetScore: best ? best.score : 0 });
+      this.launch({ song, title: (practice ? '🎯 تدريب · ' : '') + def.name, levelIndex: i, theme: def.theme, practice, targetScore: best ? best.score : 0, scale: def.scale });
     },
 
-    startCustomLevel(song, title) {
-      this.launch({ song, title, levelIndex: -1 });
+    startCustomLevel(song, title, scale) {
+      this.launch({ song, title, levelIndex: -1, scale });
     },
 
     /* تحدي اليوم: مستوى مولّد من تاريخ النهارده — نفس التحدي لكل الناس */
@@ -484,7 +487,7 @@
         setTimeout(() => this.toast('🏆 إنجاز جديد: ' + names.join('، '), 3500), st.isNew && st.streak > 1 ? 3600 : 400);
       }
       const best = IQAA.Store.best(def.id);
-      this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme, targetScore: best ? best.score : 0 });
+      this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme, targetScore: best ? best.score : 0, scale: def.scale });
     },
 
     /* مهام اليوم: ٣ مهام بتتجدد كل يوم */
@@ -574,7 +577,7 @@
       };
       const song = IQAA.generateSong(def);
       const best = IQAA.Store.best(def.id);
-      this.launch({ song, title: 'تحدي الأسبوع 🗓️', levelIndex: -4, weeklyId: def.id, theme: def.theme, targetScore: best ? best.score : 0 });
+      this.launch({ song, title: 'تحدي الأسبوع 🗓️', levelIndex: -4, weeklyId: def.id, theme: def.theme, targetScore: best ? best.score : 0, scale: def.scale });
     },
 
     startEndless() {
@@ -619,6 +622,7 @@
         title: result.title || (config && config.title) || 'جيم',
         score: result.score, acc: result.acc, grade: result.grade, failed: !!result.failed
       });
+      if (!result.failed && config && config.scale) IQAA.Store.addScalePlayed(config.scale);
       this.checkMissions(result, config);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({

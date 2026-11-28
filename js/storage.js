@@ -112,6 +112,13 @@
       if ((o.combo || 0) > (d.bestComboEver || 0)) d.bestComboEver = o.combo;
       save();
     },
+    /* سجّل مقام اتلعب عليه */
+    addScalePlayed(scale) {
+      if (!scale) return;
+      const d = load();
+      d.scalesPlayed = d.scalesPlayed || {};
+      if (!d.scalesPlayed[scale]) { d.scalesPlayed[scale] = 1; save(); }
+    },
     /* عداد مرات لعب كل مستوى */
     addPlayCount(levelId) {
       const d = load();

@@ -270,6 +270,12 @@
         IQAA.Audio.sfxHit(kind);
         if (this.combo > 0 && this.combo % 25 === 0) {
           IQAA.Audio.sfxCombo();
+          /* احتفال الكومبو: نص كبير بيطير */
+          const burst = document.createElement('div');
+          burst.className = 'combo-burst' + (this.combo >= 100 ? ' big' : '');
+          burst.textContent = IQAA.UI.arNum(this.combo) + ' كومبو!';
+          (document.getElementById('screen-game') || document.body).appendChild(burst);
+          setTimeout(() => burst.remove(), 1300);
           const el = this.els.judgment;
           el.textContent = '🔥 ' + IQAA.UI.arNum(this.combo) + ' كومبو!';
           el.className = 'judgment j-milestone';
