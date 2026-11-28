@@ -207,7 +207,8 @@
         '🏅 ' + cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '') + '<br>' +
         '⭐ ' + this.arNum(stars) + ' نجمة · 🎮 ' + this.arNum(d.totalPlays) + ' لعبة' +
         (d.dailyStreak > 1 ? '<br>🔥 سلسلة التحدي: ' + this.arNum(d.dailyStreak) + ' أيام' : '') +
-        (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '');
+        (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '') +
+        (d.lastPlayedAt ? '<br>🕒 آخر لعبة: ' + this.relTime(d.lastPlayedAt) : '');
     },
 
     /* ---------- ملفي ---------- */
@@ -364,6 +365,8 @@
 
     showResults(result, config) {
       const d = IQAA.Store.get();
+      d.lastPlayedAt = Date.now();
+      IQAA.Store.save();
       let newBest = false;
       let prevBestScore = 0;
       let newWave = false;
@@ -734,6 +737,16 @@
       a.click();
       setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
       this.toast('الصورة اتحمّلت — ابعتها لصحابك 🖼', 3000);
+    },
+
+    relTime(ts) {
+      const m = Math.floor((Date.now() - ts) / 60000);
+      if (m < 1) return 'دلوقتي حالًا';
+      if (m < 60) return 'من ' + this.arNum(m) + (m === 1 ? ' دقيقة' : m === 2 ? ' دقيقتين' : m <= 10 ? ' دقايق' : ' دقيقة');
+      const h = Math.floor(m / 60);
+      if (h < 24) return 'من ' + this.arNum(h) + (h === 1 ? ' ساعة' : h === 2 ? ' ساعتين' : h <= 10 ? ' ساعات' : ' ساعة');
+      const dys = Math.floor(h / 24);
+      return 'من ' + this.arNum(dys) + (dys === 1 ? ' يوم' : dys === 2 ? ' يومين' : dys <= 10 ? ' أيام' : ' يوم');
     },
 
     applyMotion(on) {
