@@ -443,6 +443,31 @@
       } else {
         biasEl.classList.add('hidden');
       }
+      /* أضعف مسار */
+      let laneEl = document.getElementById('results-lane');
+      if (!laneEl) {
+        laneEl = document.createElement('div');
+        laneEl.id = 'results-lane';
+        laneEl.className = 'results-bias hidden';
+        biasEl.parentNode.insertBefore(laneEl, biasEl.nextSibling);
+      }
+      const lanes = result.lanes;
+      let laneTxt = null;
+      if (lanes && !result.failed) {
+        let worst = -1, worstRate = 1;
+        for (let li = 0; li < 4; li++) {
+          const att = (lanes.hits[li] || 0) + (lanes.miss[li] || 0);
+          if (att >= 4) {
+            const rate = lanes.hits[li] / att;
+            if (rate < worstRate) { worstRate = rate; worst = li; }
+          }
+        }
+        if (worst >= 0 && worstRate < 0.85 && lanes.miss[worst] >= 2) {
+          laneTxt = '🎯 المسار ' + this.arNum(worst + 1) + ' هو أضعف مسار عندك — دقتك فيه ' + this.arNum(Math.round(worstRate * 100)) + '٪. ركّز عليه في الليالة الجاية.';
+        }
+      }
+      if (laneTxt) { laneEl.textContent = laneTxt; laneEl.classList.remove('hidden'); }
+      else laneEl.classList.add('hidden');
       const bd = document.getElementById('results-breakdown');
       const tot = Math.max(1, result.counts.perfect + result.counts.good + result.counts.ok + result.counts.miss);
       const bar = (v, cls) => '<div class="bd-bar"><div class="bd-fill ' + cls + '" style="width:' + Math.round(v / tot * 100) + '%"></div></div>';

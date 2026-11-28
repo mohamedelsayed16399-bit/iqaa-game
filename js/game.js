@@ -118,6 +118,8 @@
       this.noteIdx = 0;
       this.score = 0; this.combo = 0; this.maxCombo = 0;
       this.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
+      this.laneHits = [0, 0, 0, 0];
+      this.laneMiss = [0, 0, 0, 0];
       this.biasSum = 0; this.biasN = 0;
       this.energy = 100;
       this.finished = false;
@@ -255,6 +257,7 @@
         /* موجب = ضغط بدري، سالب = متأخر */
         this.biasSum += (best.t - st); this.biasN++;
         this.counts[kind]++;
+        this.laneHits[lane]++;
         this.combo++;
         if (this.combo > this.maxCombo) this.maxCombo = this.combo;
         const mult = 1 + Math.min(this.combo, 100) / 100;
@@ -355,6 +358,7 @@
           if (st - n.t > WINDOWS.ok) {
             n.judged = true; n.result = 'miss';
             this.counts.miss++;
+            this.laneMiss[n.lane]++;
             this.combo = 0;
             this.energy -= this.config.practice ? 0 : 8;
             this.showJudgment('miss');
@@ -581,6 +585,7 @@
         failed, title: this.config.title,
         fullCombo: !failed && this.counts.miss === 0 && total > 0,
         wave: this.chunkMarks ? this.curWave : 0,
+        lanes: { hits: this.laneHits.slice(), miss: this.laneMiss.slice() },
         holdsCompleted: this.notes.filter(n => n.holdComplete).length
       };
       if (this.onFinish) this.onFinish(result, this.config);
