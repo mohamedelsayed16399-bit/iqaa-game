@@ -39,7 +39,9 @@
     { id: 'lv9', name: 'طبلة النار',    bpm: 168, scale: 'bayati',  root: 50, seed: 9909, bars: 48, diff: 5, desc: 'بياتي سريع زي البرق',     theme: ['#33240a', '#170f02'] },
     { id: 'lv10', name: 'القمة',        bpm: 176, scale: 'rast',    root: 53, seed: 1010, bars: 52, diff: 5, desc: 'الاختبار الأخير',          theme: ['#1e0a33', '#0d0317'] },
     { id: 'lv11', name: 'زفة الفرح',     bpm: 184, scale: 'bayati',  root: 55, seed: 1111, bars: 54, diff: 5, desc: 'زفة سريعة على آخر نفس',    theme: ['#2e0a2a', '#150312'] },
-    { id: 'lv12', name: 'الخلود',        bpm: 192, scale: 'hijaz',   root: 50, seed: 1212, bars: 56, diff: 5, desc: 'ما بعد القمة',              theme: ['#0a1033', '#03051a'] }
+    { id: 'lv12', name: 'الخلود',        bpm: 192, scale: 'hijaz',   root: 50, seed: 1212, bars: 56, diff: 5, desc: 'ما بعد القمة',              theme: ['#0a1033', '#03051a'] },
+    { id: 'lv13', name: 'رقصة السيوف',    bpm: 196, scale: 'nahawand', root: 52, seed: 1313, bars: 58, diff: 5, desc: 'نحواند حاد زي السيف',      theme: ['#2a1a06', '#120c02'] },
+    { id: 'lv14', name: 'النبض الأخير',   bpm: 200, scale: 'kurd',     root: 53, seed: 1414, bars: 60, diff: 5, desc: '٢٠٠ نبضة في الدقيقة',      theme: ['#26060f', '#100307'] }
   ];
 
   const DIFF_NAMES = { 1: 'سهل', 2: 'متوسط', 3: 'صعب', 4: 'أصعب', 5: 'أسطوري' };

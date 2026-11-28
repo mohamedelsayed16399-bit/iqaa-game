@@ -316,6 +316,7 @@
         ['🤝', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
         ['♾️', 'بلا نهاية', this.arNum(d.endlessBest || 0)],
         ['🌊', 'أبعد موجة', this.arNum(d.endlessWave || 0)],
+        ['⏱️', 'وقت اللعب', (d.playTimeSec || 0) >= 3600 ? this.arNum(Math.floor(d.playTimeSec / 3600)) + ' س و ' + this.arNum(Math.round((d.playTimeSec % 3600) / 60)) + ' د' : this.arNum(Math.round((d.playTimeSec || 0) / 60)) + ' دقيقة'],
         ['🗓️', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام'],
         ['📅', 'بتلعب من', d.firstPlayedAt ? this.relTime(d.firstPlayedAt) : '—']
       ];
@@ -674,6 +675,7 @@
         score: result.score, acc: result.acc, grade: result.grade, failed: !!result.failed
       });
       if (!result.failed && config && config.scale) IQAA.Store.addScalePlayed(config.scale);
+      if (!result.failed && config && config.song && config.song.duration) IQAA.Store.addPlayTime(config.song.duration);
       this.checkMissions(result, config);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({

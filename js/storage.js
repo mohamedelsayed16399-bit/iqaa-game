@@ -112,6 +112,13 @@
       if ((o.combo || 0) > (d.bestComboEver || 0)) d.bestComboEver = o.combo;
       save();
     },
+    /* وقت اللعب الكلي (ثواني) */
+    addPlayTime(sec) {
+      if (!sec || sec <= 0) return;
+      const d = load();
+      d.playTimeSec = (d.playTimeSec || 0) + Math.round(sec);
+      save();
+    },
     /* سجّل مقام اتلعب عليه */
     addScalePlayed(scale) {
       if (!scale) return;
