@@ -112,6 +112,18 @@
       if ((o.combo || 0) > (d.bestComboEver || 0)) d.bestComboEver = o.combo;
       save();
     },
+    /* إحصائيات تراكمية لكل مسار */
+    addLaneStats(lanes) {
+      const d = load();
+      if (!lanes || !lanes.hits) return;
+      d.laneHit = d.laneHit || [0, 0, 0, 0];
+      d.laneMiss = d.laneMiss || [0, 0, 0, 0];
+      for (let i = 0; i < 4; i++) {
+        d.laneHit[i] += lanes.hits[i] || 0;
+        d.laneMiss[i] += (lanes.miss && lanes.miss[i]) || 0;
+      }
+      save();
+    },
     /* سلسلة تحدي اليوم: يوم ورا يوم */
     /* نسخة احتياطية: تصدير/استيراد كل التقدم ككود */
     exportData() {

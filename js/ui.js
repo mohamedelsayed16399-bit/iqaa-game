@@ -88,6 +88,7 @@
           const go = btn.getAttribute('data-go');
           if (go === 'endless') { this.startEndless(); return; }
           if (go === 'daily') { this.startDaily(); return; }
+          if (go === 'weekly') { this.startWeekly(); return; }
           if (go === 'achievements') { this.renderAchievements(); }
           if (go === 'profile') { this.renderProfile(); }
           if (go === 'levels') this.renderLevels();
@@ -241,6 +242,14 @@
         (d.dailyStreak > 1 ? '<br>🔥 سلسلة التحدي: ' + this.arNum(d.dailyStreak) + ' أيام' : '') +
         (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '') +
         (d.lastPlayedAt ? '<br>🕒 آخر لعبة: ' + this.relTime(d.lastPlayedAt) : '');
+      /* سطر تحدي الأسبوع */
+      const wsub = document.getElementById('weekly-sub');
+      if (wsub) {
+        const wb = d.bests[this.weekId()];
+        wsub.textContent = wb
+          ? '✓ نتيجتك الأسبوع ده: ' + this.arNum(wb.score) + ' (' + wb.grade + ')'
+          : 'أصعب وأطول — بيتجدد كل أسبوع';
+      }
       /* نصيحة اليوم — بتتغير كل يوم */
       const tipEl = document.getElementById('home-tip');
       if (tipEl) {
@@ -314,6 +323,26 @@
         row.querySelector('.prof-lv').textContent = lv.name;
         table.appendChild(row);
       });
+      /* دقة كل مسار */
+      const laneBox = document.getElementById('lane-stats');
+      if (laneBox) {
+        laneBox.innerHTML = '';
+        const hits = d.laneHit || [0, 0, 0, 0], miss = d.laneMiss || [0, 0, 0, 0];
+        let any = false;
+        for (let li = 0; li < 4; li++) {
+          const tot = hits[li] + miss[li];
+          if (tot < 5) continue;
+          any = true;
+          const pct = Math.round(hits[li] / tot * 100);
+          const row2 = document.createElement('div');
+          row2.className = 'lane-stat-row';
+          row2.innerHTML = '<span class="lane-stat-name">المسار ' + this.arNum(li + 1) + '</span>' +
+            '<div class="lane-stat-track"><div class="lane-stat-fill" style="width:' + pct + '%"></div></div>' +
+            '<span class="lane-stat-pct">' + this.arNum(pct) + '٪</span>';
+          laneBox.appendChild(row2);
+        }
+        if (!any) laneBox.innerHTML = '<p class="hint-small">العب شوية الأول عشان تظهر دقتك في كل مسار.</p>';
+      }
     },
 
     renderLevels() {
@@ -397,6 +426,33 @@
       this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme });
     },
 
+    /* تحدي الأسبوع: أصعب وأطول، بيتجدد كل أسبوع بتوقيت القاهرة */
+    weekId() {
+      const now = new Date(Date.now() + 2 * 3600000);
+      const y0 = Date.UTC(now.getUTCFullYear(), 0, 1);
+      const week = Math.ceil((((now.getTime() - y0) / 86400000) + new Date(y0).getUTCDay() + 1) / 7);
+      return 'weekly-' + now.getUTCFullYear() + '-W' + week;
+    },
+
+    startWeekly() {
+      const wid = this.weekId();
+      const wnum = +wid.replace(/\D/g, '');
+      const scales = ['hijaz', 'nahawand', 'kurd', 'rast', 'bayati'];
+      const def = {
+        id: wid,
+        name: 'تحدي الأسبوع',
+        bpm: 135 + (wnum % 4) * 8,
+        scale: scales[wnum % scales.length],
+        root: [48, 50, 52, 53][wnum % 4],
+        seed: wnum * 104729,
+        bars: 40,
+        diff: 4,
+        theme: ['#2a0d1e', '#150410']
+      };
+      const song = IQAA.generateSong(def);
+      this.launch({ song, title: 'تحدي الأسبوع 🗓️', levelIndex: -4, weeklyId: def.id, theme: def.theme });
+    },
+
     startEndless() {
       const song = this.buildEndlessSong();
       this.launch({ song, title: 'بلا نهاية', levelIndex: -2, endlessBest: IQAA.Store.get().endlessBest || 0 });
@@ -432,6 +488,7 @@
       let prevBestScore = 0;
       let newWave = false;
       if (result.holdsCompleted) IQAA.Store.addHolds(result.holdsCompleted);
+      if (result.lanes) IQAA.Store.addLaneStats(result.lanes);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({
         hits: (c.perfect || 0) + (c.good || 0) + (c.ok || 0),
@@ -458,6 +515,16 @@
         if (result.wave) newWave = IQAA.Store.setEndlessWave(result.wave);
         IQAA.Store.get().totalPlays++;
         IQAA.Store.save();
+      } else if (config.weeklyId) {
+        if (!result.failed) {
+          newBest = IQAA.Store.recordBest(config.weeklyId, {
+            score: result.score, acc: result.acc, grade: result.grade,
+            stars: result.stars, combo: result.maxCombo
+          });
+        } else {
+          IQAA.Store.get().totalPlays++;
+          IQAA.Store.save();
+        }
       } else if (config.dailyId) {
         if (!result.failed) {
           newBest = IQAA.Store.recordBest(config.dailyId, {

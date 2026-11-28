@@ -590,3 +590,10 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
 
 /* عداد نجوم شاشة المستويات */
 .levels-stars { font-size: .85rem; color: #ffd98a; font-weight: 700; align-self: center; }
+
+/* دقة المسارات في الملف الشخصي */
+.lane-stat-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.lane-stat-name { font-size: .8rem; min-width: 52px; }
+.lane-stat-track { flex: 1; height: 8px; background: #ffffff14; border-radius: 999px; overflow: hidden; }
+.lane-stat-fill { height: 100%; background: linear-gradient(90deg, #ff2d78, #ffd700); border-radius: 999px; }
+.lane-stat-pct { font-size: .8rem; color: #ffd98a; min-width: 38px; text-align: left; }
