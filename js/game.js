@@ -382,7 +382,7 @@
             this.counts.miss++;
             this.laneMiss[n.lane]++;
             this.combo = 0;
-            this.energy -= this.config.practice ? 0 : 8;
+            this.energy -= this.config.practice ? 0 : (this.config.hardcore ? 100 : 8);
             this.showJudgment('miss');
             IQAA.Audio.sfxHit('miss');
             this.updateHUD();

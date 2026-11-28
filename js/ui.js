@@ -28,6 +28,7 @@
     { id: 'scales-5',    icon: '🎶', name: 'رحّالة المقامات', desc: 'العب على المقامات الخمسة كلها' },
     { id: 'wave-10',     icon: '🌊', name: 'راكب الأمواج',    desc: 'وصّل للموجة ١٠ في بلا نهاية' },
     { id: 'weekly-3',    icon: '🏆', name: 'نجم الأسبوع',    desc: 'كمّل كل مهام الأسبوع' },
+    { id: 'hc-win',      icon: '💀', name: 'بلا رحمة',       desc: 'كمّل أي جيم في وضع بلا رحمة' },
     { id: 'endless-20k', icon: '💎', name: 'ماراثون أسطوري',  desc: 'عدّي ٢٠ ألف نقطة في بلا نهاية' }
   ];
 
@@ -62,6 +63,7 @@
     const _wpicks = IQAA.UI.weekMissions ? IQAA.UI.weekMissions() : [];
     if (_wpicks.length && _wpicks.every(m => _wms.done.indexOf(m.k) !== -1)) tryUnlock('weekly-3');
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
+    if (result && !result.failed && !isPractice && config && config.hardcore) tryUnlock('hc-win');
   }
 
   /* تقدم الإنجازات المقفلة: [الحالي, الهدف] */
@@ -764,6 +766,8 @@
     },
 
     launch(config) {
+      config.hardcore = !!IQAA.Store.get().settings.hardcore;
+      if (config.hardcore && config.title && config.title.indexOf('💀') !== 0) config.title = '💀 ' + config.title;
       lastConfig = config;
       this.show('game');
       IQAA.Game.start(config, (result, cfg) => this.showResults(result, cfg));
@@ -1331,6 +1335,14 @@
       flash.addEventListener('change', () => {
         IQAA.Store.updateSettings({ flash: flash.checked });
       });
+      const hard = document.getElementById('set-hardcore');
+      if (hard) {
+        hard.checked = !!s.hardcore;
+        hard.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ hardcore: hard.checked });
+          this.toast(hard.checked ? 'وضع بلا رحمة شغال 💀 — أي Miss بتخسرك الجيم' : 'وضع بلا رحمة اتقفل — رجعنا للعادي');
+        });
+      }
       speed.addEventListener('change', () => {
         IQAA.Store.updateSettings({ speed: speed.value });
         this.toast('اتحفظت السرعة ✅');
