@@ -690,3 +690,11 @@ body.has-kbd .kbd-hint { display: block; }
 .duel-ico { font-size: 15px; }
 .duel-name { flex: 1; font-size: 13px; }
 .duel-score { font-size: 12px; opacity: 0.85; }
+
+/* ملخص التحديات */
+.duel-summary { margin-top: 14px; }
+.duel-sum-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; }
+.duel-sum-num { opacity: 0.9; }
+.duel-sum-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+.duel-sum-fill { height: 100%; background: linear-gradient(90deg, #3ddc97, #ffc53d); border-radius: 999px; transition: width 0.5s ease; }
+.duel-streak { font-size: 12px; margin-top: 5px; color: #ffc53d; }

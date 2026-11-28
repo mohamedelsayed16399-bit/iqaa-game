@@ -408,6 +408,27 @@
           });
         }
       }
+      /* ملخص التحديات: نسبة فوز + سلسلة انتصارات */
+      const duelSum = document.getElementById('duel-summary');
+      const allDuels = d.duels || [];
+      if (duelSum) {
+        if (!allDuels.length) {
+          duelSum.innerHTML = '';
+        } else {
+          const wins = allDuels.filter(x => x.won).length;
+          const total = allDuels.length;
+          const wpct = Math.round(wins / total * 100);
+          let wstreak = 0;
+          for (const x of allDuels) { if (x.won) wstreak++; else break; }
+          duelSum.innerHTML =
+            '<div class="duel-sum-row">' +
+              '<span class="duel-sum-label">⚔️ سجل التحديات</span>' +
+              '<span class="duel-sum-num">' + this.arNum(wins) + ' / ' + this.arNum(total) + ' (' + this.arNum(wpct) + '٪)</span>' +
+            '</div>' +
+            '<div class="duel-sum-track"><div class="duel-sum-fill" style="width:' + wpct + '%"></div></div>' +
+            (wstreak > 1 ? '<div class="duel-streak">🔥 سلسلة انتصارات: ' + this.arNum(wstreak) + ' ورا بعض</div>' : '');
+        }
+      }
       /* سجل التحديات */
       const duelBox = document.getElementById('duel-history');
       if (duelBox) {
