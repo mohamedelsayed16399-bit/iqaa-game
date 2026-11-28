@@ -176,6 +176,41 @@
       save();
       return true;
     },
+
+    /* مهام الأسبوع: بتتصفّر كل أسبوع بتوقيت القاهرة */
+    weekKey() {
+      const now = new Date(Date.now() + 2 * 3600000);
+      const y0 = Date.UTC(now.getUTCFullYear(), 0, 1);
+      const week = Math.ceil((((now.getTime() - y0) / 86400000) + new Date(y0).getUTCDay() + 1) / 7);
+      return now.getUTCFullYear() + '-W' + week;
+    },
+    weekMissionState() {
+      const d = load();
+      const w = this.weekKey();
+      if (!d.missionWeek || d.missionWeek.week !== w) {
+        d.missionWeek = { week: w, done: [], stats: { points: 0, plays: 0, s: 0, fc: 0, daily: 0 } };
+        save();
+      }
+      if (!d.missionWeek.stats) d.missionWeek.stats = { points: 0, plays: 0, s: 0, fc: 0, daily: 0 };
+      return d.missionWeek;
+    },
+    addWeekStats(result, config) {
+      if (!result) return;
+      const ms = this.weekMissionState();
+      ms.stats.plays += 1;
+      ms.stats.points += result.score || 0;
+      if (!result.failed && result.grade === 'S') ms.stats.s += 1;
+      if (result.fullCombo) ms.stats.fc += 1;
+      if (!result.failed && config && config.dailyId) ms.stats.daily += 1;
+      save();
+    },
+    markWeekMission(k) {
+      const ms = this.weekMissionState();
+      if (ms.done.includes(k)) return false;
+      ms.done.push(k);
+      save();
+      return true;
+    },
     /* إحصائيات تراكمية لكل مسار */
     addLaneStats(lanes) {
       const d = load();

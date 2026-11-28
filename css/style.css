@@ -661,3 +661,12 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
   z-index: 5;
 }
 body.has-kbd .kbd-hint { display: block; }
+
+.mission-prog {
+  margin-inline-start: auto;
+  font-size: 11px;
+  color: #b9a8ff;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+  padding: 1px 9px;
+}

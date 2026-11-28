@@ -27,6 +27,7 @@
     { id: 'missions-10', icon: '🎯', name: 'منفّذ المهام',   desc: 'كمّل ١٠ مهام يومية' },
     { id: 'scales-5',    icon: '🎶', name: 'رحّالة المقامات', desc: 'العب على المقامات الخمسة كلها' },
     { id: 'wave-10',     icon: '🌊', name: 'راكب الأمواج',    desc: 'وصّل للموجة ١٠ في بلا نهاية' },
+    { id: 'weekly-3',    icon: '🏆', name: 'نجم الأسبوع',    desc: 'كمّل كل مهام الأسبوع' },
     { id: 'endless-20k', icon: '💎', name: 'ماراثون أسطوري',  desc: 'عدّي ٢٠ ألف نقطة في بلا نهاية' }
   ];
 
@@ -57,6 +58,9 @@
     if (result && !isPractice && result.maxCombo >= 200) tryUnlock('combo-200');
     if (result && !isPractice && !result.failed && config && config.weeklyId) tryUnlock('weekly-first');
     if (Object.keys(d.scalesPlayed || {}).length >= 5) tryUnlock('scales-5');
+    const _wms = IQAA.Store.weekMissionState ? IQAA.Store.weekMissionState() : { done: [] };
+    const _wpicks = IQAA.UI.weekMissions ? IQAA.UI.weekMissions() : [];
+    if (_wpicks.length && _wpicks.every(m => _wms.done.indexOf(m.k) !== -1)) tryUnlock('weekly-3');
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
   }
 
@@ -77,6 +81,7 @@
       case 'endless-10k': return [d.endlessBest || 0, 10000];
       case 'endless-20k': return [d.endlessBest || 0, 20000];
       case 'wave-10':     return [d.endlessWave || 0, 10];
+      case 'weekly-3': { const wms = IQAA.Store.weekMissionState(); const wp = IQAA.UI.weekMissions(); return [wp.filter(m => wms.done.indexOf(m.k) !== -1).length, wp.length || 3]; }
       default: return null;
     }
   }
@@ -274,6 +279,7 @@
           : 'أصعب وأطول — بيتجدد كل أسبوع';
       }
       this.renderMissions();
+      this.renderWeekMissions();
       /* نصيحة اليوم — بتتغير كل يوم */
       const tipEl = document.getElementById('home-tip');
       if (tipEl) {
@@ -610,6 +616,72 @@
       ms.forEach((m, i) => { texts[i].textContent = m.text; });
     },
 
+    /* مهام الأسبوع: ٣ مهام أكبر بتتجدد كل أسبوع */
+    WEEK_MISSION_POOL: [
+      { k: 'w-points',   text: 'اجمع ٣٠ ألف نقطة الأسبوع ده',        prog: s => [Math.min(s.points, 30000), 30000], test: (r, c, s) => s.points >= 30000 },
+      { k: 'w-plays12',  text: 'العب ١٢ جيم الأسبوع ده',              prog: s => [Math.min(s.plays, 12), 12],        test: (r, c, s) => s.plays >= 12 },
+      { k: 'w-combo80',  text: 'اعمل كومبو ٨٠ أو أكتر في جيم واحد',                                                     test: (r) => r.maxCombo >= 80 },
+      { k: 'w-s3',       text: 'جيب تقدير S في ٣ جيمات الأسبوع ده',   prog: s => [Math.min(s.s, 3), 3],              test: (r, c, s) => s.s >= 3 },
+      { k: 'w-fc2',      text: 'جيمين كاملين من غير Miss الأسبوع ده', prog: s => [Math.min(s.fc, 2), 2],             test: (r, c, s) => s.fc >= 2 },
+      { k: 'w-endless5k', text: 'عدّي ٥ آلاف نقطة في جيم بلا نهاية واحد',                                               test: (r, c) => !r.failed && c.levelIndex === -2 && r.score >= 5000 },
+      { k: 'w-daily3',   text: 'كمّل تحدي اليوم ٣ مرات الأسبوع ده',   prog: s => [Math.min(s.daily, 3), 3],          test: (r, c, s) => s.daily >= 3 }
+    ],
+
+    weekMissions() {
+      const w = IQAA.Store.weekKey();
+      let a = 0;
+      for (let i = 0; i < w.length; i++) a = (a * 31 + w.charCodeAt(i)) | 0;
+      /* mulberry32 */
+      const rnd = () => {
+        a = a + 0x6D2B79F5 | 0;
+        let z = Math.imul(a ^ a >>> 15, 1 | a);
+        z = z + Math.imul(z ^ z >>> 7, 61 | z) ^ z;
+        return ((z ^ z >>> 14) >>> 0) / 4294967296;
+      };
+      const pool = this.WEEK_MISSION_POOL.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      return pool.slice(0, 3);
+    },
+
+    checkWeekMissions(result, config) {
+      IQAA.Store.addWeekStats(result, config);
+      const ms = IQAA.Store.weekMissionState();
+      for (const m of this.weekMissions()) {
+        if (ms.done.indexOf(m.k) !== -1) continue;
+        let ok = false;
+        try { ok = m.test(result, config, ms.stats); } catch (e) { ok = false; }
+        if (ok && IQAA.Store.markWeekMission(m.k)) {
+          setTimeout(() => this.toast('مهمة أسبوعية خلصت: ' + m.text + ' 🗓️', 2800), 1600);
+        }
+      }
+    },
+
+    renderWeekMissions() {
+      const box = document.getElementById('week-missions-box');
+      if (!box) return;
+      const ms = IQAA.Store.weekMissionState();
+      const picks = this.weekMissions();
+      const allDone = picks.every(m => ms.done.indexOf(m.k) !== -1);
+      box.innerHTML = '<h3 class="missions-title">مهام الأسبوع 🗓️</h3>' +
+        picks.map(m => {
+          const isDone = ms.done.indexOf(m.k) !== -1;
+          let extra = '';
+          if (!isDone && m.prog) {
+            const p = m.prog(ms.stats);
+            extra = '<span class="mission-prog">' + this.arNum(p[0]) + ' / ' + this.arNum(p[1]) + '</span>';
+          }
+          return '<div class="mission-row' + (isDone ? ' done' : '') + '">' +
+            '<span class="mission-check">' + (isDone ? '✓' : '○') + '</span>' +
+            '<span class="mission-text"></span>' + extra + '</div>';
+        }).join('') +
+        (allDone ? '<p class="missions-all">كل مهام الأسبوع خلصت — نجم 🏆</p>' : '');
+      const texts = box.querySelectorAll('.mission-text');
+      picks.forEach((m, i) => { texts[i].textContent = m.text; });
+    },
+
     /* تحدي الأسبوع: أصعب وأطول، بيتجدد كل أسبوع بتوقيت القاهرة */
     weekId() {
       const now = new Date(Date.now() + 2 * 3600000);
@@ -683,6 +755,7 @@
       if (!result.failed && config && config.scale) IQAA.Store.addScalePlayed(config.scale);
       if (!result.failed && config && config.song && config.song.duration) IQAA.Store.addPlayTime(config.song.duration);
       this.checkMissions(result, config);
+      this.checkWeekMissions(result, config);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({
         hits: (c.perfect || 0) + (c.good || 0) + (c.ok || 0),
