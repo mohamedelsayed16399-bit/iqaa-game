@@ -69,7 +69,7 @@
       <button class="menu-card" data-go="daily">
         <span class="menu-icon">📅</span>
         <span class="menu-title">تحدي اليوم</span>
-        <span class="menu-sub">مستوى جديد كل يوم — نفسه لكل الناس</span>
+        <span class="menu-sub" id="daily-sub">مستوى جديد كل يوم — نفسه لكل الناس</span>
       </button>
       <button class="menu-card" data-go="maker">
         <span class="menu-icon">🥁</span>
@@ -93,7 +93,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.10</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.11</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -160,6 +160,10 @@
       </div>
       <div id="results-breakdown" class="breakdown"></div>
       <div id="res-xp" class="res-xp hidden"></div>
+      <div id="res-rank" class="res-rank hidden">
+        <div class="res-rank-track"><div id="res-rank-fill"></div></div>
+        <span id="res-rank-label" class="res-rank-label"></span>
+      </div>
       <div id="results-delta" class="results-delta hidden"></div>
       <div id="results-wave" class="results-delta hidden"></div>
       <div id="results-newbest" class="newbest hidden">🎉 رقم قياسي جديد!</div>

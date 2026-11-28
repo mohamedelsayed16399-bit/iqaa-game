@@ -529,3 +529,10 @@ body.light #hud-progress { background: rgba(0,0,0,.12); }
 .ach-prog-fill { height: 100%; background: var(--gold); border-radius: 3px; }
 .ach-prog-num { font-size: 11px; color: var(--muted); white-space: nowrap; }
 body.light .ach-prog-track { background: rgba(0,0,0,.12); }
+
+/* ===== شريط الرتبة في النتيجة (v2.11) ===== */
+.res-rank { max-width: 320px; margin: 4px auto 0; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.res-rank-track { width: 100%; height: 7px; background: rgba(255,255,255,.10); border-radius: 4px; overflow: hidden; }
+#res-rank-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--good)); border-radius: 4px; transition: width .5s ease; }
+.res-rank-label { font-size: 12px; color: var(--muted); }
+body.light .res-rank-track { background: rgba(0,0,0,.12); }

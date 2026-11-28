@@ -180,6 +180,17 @@
       const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
       const { cur, next } = rankFor(d.xp || 0);
       const el = document.getElementById('home-stats');
+      /* عدّاد تحدي اليوم الجاي */
+      const dsub = document.getElementById('daily-sub');
+      if (dsub) {
+        const cairoNow = new Date(Date.now() + 2 * 3600000);
+        const nextMid = Date.UTC(cairoNow.getUTCFullYear(), cairoNow.getUTCMonth(), cairoNow.getUTCDate() + 1) - 2 * 3600000;
+        const rem = Math.max(0, nextMid - Date.now());
+        const hh = Math.floor(rem / 3600000), mm = Math.floor(rem % 3600000 / 60000);
+        const todayId = 'daily-' + new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+        const played = !!d.bests[todayId];
+        dsub.textContent = (played ? '✓ لعبت تحدي النهارده · ' : '') + 'التحدي الجاي بعد ' + this.arNum(hh) + ' س ' + this.arNum(mm) + ' د';
+      }
       el.innerHTML =
         '🏅 ' + cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '') + '<br>' +
         '⭐ ' + this.arNum(stars) + ' نجمة · 🎮 ' + this.arNum(d.totalPlays) + ' لعبة' +
@@ -440,6 +451,19 @@
         xpEl.textContent += ' — رتبة جديدة: ' + rNew.cur.name + ' 🏅';
       }
       xpEl.classList.remove('hidden');
+      /* شريط التقدم للرتبة الجاية */
+      const rankBox = document.getElementById('res-rank');
+      if (rankBox) {
+        if (rNew.next) {
+          const lo = rNew.cur.xp, hi = rNew.next.xp;
+          const pct = Math.max(0, Math.min(100, Math.round((newXp - lo) / (hi - lo) * 100)));
+          document.getElementById('res-rank-fill').style.width = pct + '%';
+          document.getElementById('res-rank-label').textContent = 'الرتبة الجاية: ' + rNew.next.name + ' — ' + this.arNum(newXp - lo) + '/' + this.arNum(hi - lo) + ' خبرة';
+          rankBox.classList.remove('hidden');
+        } else {
+          rankBox.classList.add('hidden');
+        }
+      }
       document.getElementById('results-newbest').classList.toggle('hidden', !newBest);
       /* أبعد موجة في بلا نهاية */
       const waveEl = document.getElementById('results-wave');
