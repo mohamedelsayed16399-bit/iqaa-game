@@ -15,6 +15,7 @@
   --lane1: #ffc93d;
   --lane2: #3dffa0;
   --lane3: #28e0ff;
+  --line: rgba(255,255,255,.12);
   --radius: 18px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -381,4 +382,8 @@ html, body {
   .screen > * { width: 100%; max-width: 560px; }
   #screen-game > * { max-width: none; }
   .levels-grid, .home-menu { max-width: 560px; }
+}
+.maker-preset {
+  background: var(--card); color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 12px; font-family: inherit; font-size: 14px;
 }

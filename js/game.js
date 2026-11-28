@@ -285,8 +285,16 @@
           let b = this.chunkMarks[0].bpm;
           for (const m of this.chunkMarks) { if (st >= m.start) b = m.bpm; else break; }
           if (b !== this.curBpm) {
+            const jumped = this.curBpm !== 0;
             this.curBpm = b;
             document.getElementById('hud-bpm').textContent = '⚡ ' + IQAA.UI.arNum(b) + ' BPM';
+            if (jumped) {
+              const el = this.els.judgment;
+              el.textContent = '⚡ السرعة زادت!';
+              el.className = 'judgment j-milestone';
+              void el.offsetWidth;
+              el.classList.add('show');
+            }
           }
         }
         /* فوّت النغمات اللي عدت */

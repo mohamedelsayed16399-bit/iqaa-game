@@ -12,6 +12,14 @@
   ];
   const STEPS = 16;
 
+  /* أنماط إيقاعية مصرية جاهزة (طبلة = دوم، صفقة = تك، صاجات خفيفة) */
+  const PRESETS = {
+    maqsum: { name: 'مقسوم',  kick: [0, 8],    snare: [2, 6, 12],    hat: [0, 4, 8, 12] },
+    baladi: { name: 'بلدي',   kick: [0, 2, 8], snare: [6, 12],       hat: [0, 4, 8, 12] },
+    saidi:  { name: 'صعيدي',  kick: [0, 6, 8], snare: [2, 12],       hat: [0, 4, 8, 12] },
+    malfuf: { name: 'مالفوف', kick: [0, 8],    snare: [2, 4, 10, 12], hat: [4, 12] }
+  };
+
   const Maker = {
     grid: [],        /* rows x steps booleans */
     steps: 16,       /* ١٦ أو ٣٢ خطوة */
@@ -33,12 +41,30 @@
         save: document.getElementById('maker-save'),
         playAsGame: document.getElementById('maker-play-as-game'),
         saved: document.getElementById('maker-saved'),
-        stepsBtn: document.getElementById('maker-steps')
+        stepsBtn: document.getElementById('maker-steps'),
+        preset: document.getElementById('maker-preset')
       };
       this.emptyGrid();
       this.buildGrid();
       this.bind();
       this.renderSaved();
+    },
+
+    applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      this.stop();
+      this.emptyGrid();
+      const rowIdx = { kick: 0, snare: 1, hat: 2 };
+      for (const key2 of Object.keys(rowIdx)) {
+        const r = rowIdx[key2];
+        for (const s of p[key2]) {
+          this.grid[r][s] = true;
+          if (this.steps === 32) this.grid[r][s + 16] = true;
+        }
+      }
+      this.refreshGrid();
+      IQAA.UI.toast('اتطبّق نمط ' + p.name + ' — عدّل عليه براحتك');
     },
 
     emptyGrid() {
@@ -100,6 +126,10 @@
       });
       this.els.stepsBtn.addEventListener('click', () => {
         this.setSteps(this.steps === 16 ? 32 : 16);
+      });
+      this.els.preset.addEventListener('change', () => {
+        if (this.els.preset.value) this.applyPreset(this.els.preset.value);
+        this.els.preset.value = '';
       });
       this.els.save.addEventListener('click', () => this.saveBeat());
       this.els.playAsGame.addEventListener('click', () => {
