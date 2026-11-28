@@ -450,8 +450,16 @@
         ctx.globalAlpha = 1;
       }
 
-      /* النغمات */
-      for (let i = this.noteIdx; i < this.notes.length; i++) {
+      /* النغمات — ارجع لأقدم هولد شغال عشان ميختفيش وهو مضغوط */
+      let drawStart = this.noteIdx;
+      for (let hi = 0; hi < 4; hi++) {
+        const hn = this.activeHolds[hi];
+        if (hn) {
+          const hidx = this.notes.indexOf(hn);
+          if (hidx >= 0 && hidx < drawStart) drawStart = hidx;
+        }
+      }
+      for (let i = drawStart; i < this.notes.length; i++) {
         const n = this.notes[i];
         const until = n.t - st;
         if (until > this.approach) break;
@@ -489,6 +497,16 @@
           ctx.arc(x, isActiveHold ? hitY : headY, r * 0.55, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255,255,255,0.85)';
           ctx.fill();
+          /* قوس تقدم الهولد */
+          if (isActiveHold && n.holding) {
+            const frac = Math.max(0, Math.min(1, (st - n.t) / n.len));
+            ctx.beginPath();
+            ctx.arc(x, hitY, r + 8, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
         } else {
           const y = this.noteY(n.t, st, hitY);
           if (y < -30) continue;
