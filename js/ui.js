@@ -225,7 +225,8 @@
         const todayId = 'daily-' + new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
         const played = !!d.bests[todayId];
         const streakRisk = !played && (d.dailyStreak || 0) > 1 ? '🔥 سلسلتك ' + this.arNum(d.dailyStreak) + ' أيام هتضيع لو ما لعبتش! · ' : '';
-        dsub.textContent = streakRisk + (played ? '✓ لعبت تحدي النهارده · ' : '') + 'التحدي الجاي بعد ' + this.arNum(hh) + ' س ' + this.arNum(mm) + ' د';
+        const todayBest = played ? d.bests[todayId] : null;
+        dsub.textContent = streakRisk + (played ? '✓ لعبت تحدي النهارده' + (todayBest ? ' · نتيجتك: ' + this.arNum(todayBest.score) + ' (' + todayBest.grade + ')' : '') + ' · ' : '') + 'التحدي الجاي بعد ' + this.arNum(hh) + ' س ' + this.arNum(mm) + ' د';
       }
       el.innerHTML =
         '🏅 ' + cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '') + '<br>' +
@@ -780,6 +781,10 @@
       document.body.classList.toggle('reduce-motion', !!on);
     },
 
+    applyBigText(on) {
+      document.body.classList.toggle('big-text', !!on);
+    },
+
     bindSettings() {
       const s = IQAA.Store.get().settings;
       const vol = document.getElementById('set-volume');
@@ -819,6 +824,16 @@
           IQAA.Store.updateSettings({ reduceMotion: motion.checked });
           this.applyMotion(motion.checked);
           this.toast(motion.checked ? 'الحركة اتقلّلت 🐢' : 'الأنيميشن رجع عادي ✨');
+        });
+      }
+      const bigtext = document.getElementById('set-bigtext');
+      if (bigtext) {
+        bigtext.checked = !!s.bigText;
+        this.applyBigText(!!s.bigText);
+        bigtext.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ bigText: bigtext.checked });
+          this.applyBigText(bigtext.checked);
+          this.toast(bigtext.checked ? 'الخط كبّر 🔠' : 'الخط رجع لحجمه الطبيعي');
         });
       }
       const prac = document.getElementById('set-practice');

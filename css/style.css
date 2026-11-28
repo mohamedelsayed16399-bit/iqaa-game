@@ -564,3 +564,8 @@ body.reduce-motion *::after {
   font-size: .78rem;
   font-weight: 700;
 }
+
+/* خط أكبر */
+body.big-text { font-size: 18px; }
+body.big-text .btn { font-size: 1.05em; }
+body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
