@@ -379,6 +379,42 @@
           });
         }
       }
+      /* منحنى الدقة لآخر الجيمات */
+      const trend = document.getElementById('acc-trend');
+      if (trend) {
+        const rec = (d.recent || []).slice().reverse();
+        const ctx = trend.getContext('2d');
+        ctx.clearRect(0, 0, 320, 90);
+        if (rec.length < 2) {
+          ctx.fillStyle = '#ffffff66';
+          ctx.font = '13px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('العب جيمين أو أكتر عشان يظهر المنحنى', 160, 48);
+        } else {
+          const pts = rec.map(r => Math.max(0, Math.min(100, r.acc || 0)));
+          const min = Math.min(...pts), max = Math.max(...pts);
+          const pad = 14, W = 320 - pad * 2, H = 90 - 26;
+          const y = v => 8 + (1 - v / 100) * H;
+          const x = i => pad + (pts.length === 1 ? W / 2 : i / (pts.length - 1) * W);
+          /* خط أساس */
+          ctx.strokeStyle = '#ffffff18';
+          ctx.beginPath(); ctx.moveTo(pad, y(0)); ctx.lineTo(320 - pad, y(0)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pad, y(100)); ctx.lineTo(320 - pad, y(100)); ctx.stroke();
+          /* المنحنى */
+          ctx.strokeStyle = '#7ddf8a';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          pts.forEach((v, i) => { i ? ctx.lineTo(x(i), y(v)) : ctx.moveTo(x(i), y(v)); });
+          ctx.stroke();
+          ctx.fillStyle = '#ffd700';
+          pts.forEach((v, i) => { ctx.beginPath(); ctx.arc(x(i), y(v), 3, 0, 7); ctx.fill(); });
+          ctx.fillStyle = '#ffffff88';
+          ctx.font = '11px Cairo, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('أعلى ' + this.arNum(max) + '٪', 316, 12);
+          ctx.fillText('أقل ' + this.arNum(min) + '٪', 316, 86);
+        }
+      }
       /* سجل آخر الجيمات */
       const recBox = document.getElementById('recent-plays');
       if (recBox) {
@@ -409,6 +445,20 @@
     renderLevels() {
       const grid = document.getElementById('levels-grid');
       const d = IQAA.Store.get();
+      /* شرائح تصفية الصعوبة */
+      const fbox = document.getElementById('levels-filter');
+      if (fbox) {
+        const cur = this._lvFilter || 0;
+        const opts = [[0, 'الكل'], [1, 'سهل'], [2, 'متوسط'], [3, 'صعب'], [4, 'أصعب'], [5, 'أسطوري']];
+        fbox.innerHTML = '';
+        for (const [v, label] of opts) {
+          const b = document.createElement('button');
+          b.className = 'filter-chip' + (cur === v ? ' active' : '');
+          b.textContent = label;
+          b.addEventListener('click', () => { this._lvFilter = v; this.renderLevels(); });
+          fbox.appendChild(b);
+        }
+      }
       const starsEl = document.getElementById('levels-stars');
       if (starsEl) {
         const tot = Object.values(d.bests).reduce((sm, b) => sm + (b.stars || 0), 0);
@@ -420,6 +470,7 @@
         const locked = i >= d.unlocked;
         const best = d.bests[lv.id];
         if (hideDone && best && best.stars >= 3) return;
+        if ((this._lvFilter || 0) && lv.diff !== this._lvFilter) return;
         const card = document.createElement('button');
         card.className = 'level-card' + (locked ? ' locked' : '');
         if (!locked) card.style.background = 'linear-gradient(160deg, ' + lv.theme[1] + 'cc, ' + lv.theme[0] + 'e6)';

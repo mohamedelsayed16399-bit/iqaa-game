@@ -100,7 +100,7 @@
     </nav>
     <div class="missions" id="missions-box"></div>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.33</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.34</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -110,6 +110,7 @@
       <h2>اختر المستوى</h2>
       <span class="bar-spacer"></span>
     </header>
+    <div class="levels-filter" id="levels-filter"></div>
     <div class="practice-bar">
       <label class="practice-toggle">
         <input type="checkbox" id="set-practice">
@@ -268,6 +269,8 @@
       <div class="lane-stats" id="lane-stats"></div>
       <h3 class="prof-title">أفضل نتايج بلا نهاية ♾️</h3>
       <div class="endless-top" id="endless-top"></div>
+      <h3 class="prof-title">منحنى الدقة</h3>
+      <canvas class="acc-trend" id="acc-trend" width="320" height="90"></canvas>
       <h3 class="prof-title">آخر الجيمات</h3>
       <div class="recent-plays" id="recent-plays"></div>
       <p class="hint-small">كل الأرقام دي محفوظة على جهازك بس.</p>

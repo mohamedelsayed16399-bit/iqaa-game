@@ -631,3 +631,9 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
 .combo-burst { position: absolute; top: 32%; left: 50%; transform: translateX(-50%); font-size: 2rem; font-weight: 900; color: #ffd700; text-shadow: 0 0 18px #ffd70088; pointer-events: none; z-index: 40; animation: comboBurst 1.3s ease-out forwards; }
 .combo-burst.big { font-size: 2.6rem; color: #ff2d78; text-shadow: 0 0 26px #ff2d7899; }
 @keyframes comboBurst { 0% { opacity: 0; transform: translateX(-50%) scale(.4); } 18% { opacity: 1; transform: translateX(-50%) scale(1.15); } 30% { transform: translateX(-50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-40px) scale(1.05); } }
+
+/* شرائح تصفية المستويات */
+.levels-filter { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 10px; }
+.filter-chip { background: #ffffff10; color: #ffffffbb; border: 1px solid #ffffff1c; border-radius: 999px; padding: 4px 12px; font-size: .78rem; cursor: pointer; }
+.filter-chip.active { background: #ffd700; color: #1a0b00; border-color: #ffd700; font-weight: 700; }
+.acc-trend { display: block; margin: 4px auto; width: 100%; max-width: 320px; background: #ffffff08; border-radius: 10px; }
