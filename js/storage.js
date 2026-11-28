@@ -112,6 +112,14 @@
       if ((o.combo || 0) > (d.bestComboEver || 0)) d.bestComboEver = o.combo;
       save();
     },
+    /* سجل آخر الجيمات (٨ كحد أقصى) */
+    addRecent(entry) {
+      const d = load();
+      d.recent = d.recent || [];
+      d.recent.unshift(entry);
+      d.recent = d.recent.slice(0, 8);
+      save();
+    },
     /* عداد جيمات النهاردة (لمهام اليوم) */
     touchPlay() {
       const d = load();

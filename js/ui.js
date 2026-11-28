@@ -344,6 +344,31 @@
         }
         if (!any) laneBox.innerHTML = '<p class="hint-small">العب شوية الأول عشان تظهر دقتك في كل مسار.</p>';
       }
+      /* سجل آخر الجيمات */
+      const recBox = document.getElementById('recent-plays');
+      if (recBox) {
+        const rec = d.recent || [];
+        if (!rec.length) {
+          recBox.innerHTML = '<p class="hint-small">لسه معملتش ولا جيم — يلا نبدأ!</p>';
+        } else {
+          const now = Date.now();
+          recBox.innerHTML = '';
+          for (const r of rec) {
+            const row = document.createElement('div');
+            row.className = 'recent-row' + (r.failed ? ' failed' : '');
+            const mins = Math.round((now - r.t) / 60000);
+            const when = mins < 1 ? 'دلوقتي' : mins < 60 ? 'من ' + this.arNum(mins) + ' دقيقة'
+              : mins < 1440 ? 'من ' + this.arNum(Math.round(mins / 60)) + ' ساعة'
+              : 'من ' + this.arNum(Math.round(mins / 1440)) + ' يوم';
+            row.innerHTML = '<span class="recent-grade grade-' + r.grade + '">' + (r.failed ? '✗' : r.grade) + '</span>' +
+              '<span class="recent-title"></span>' +
+              '<span class="recent-score">' + this.arNum(r.score) + '</span>' +
+              '<span class="recent-when">' + when + '</span>';
+            row.querySelector('.recent-title').textContent = r.title;
+            recBox.appendChild(row);
+          }
+        }
+      }
     },
 
     renderLevels() {
@@ -553,6 +578,11 @@
       if (result.holdsCompleted) IQAA.Store.addHolds(result.holdsCompleted);
       if (result.lanes) IQAA.Store.addLaneStats(result.lanes);
       IQAA.Store.touchPlay();
+      IQAA.Store.addRecent({
+        t: Date.now(),
+        title: result.title || (config && config.title) || 'جيم',
+        score: result.score, acc: result.acc, grade: result.grade, failed: !!result.failed
+      });
       this.checkMissions(result, config);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({

@@ -606,3 +606,12 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
 .mission-row.done .mission-check { color: #7ddf8a; }
 .mission-row.done .mission-text { text-decoration: line-through; opacity: .65; }
 .missions-all { margin: 8px 0 2px; font-size: .85rem; color: #7ddf8a; }
+
+/* سجل آخر الجيمات */
+.recent-row { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid #ffffff10; font-size: .85rem; }
+.recent-row:last-child { border-bottom: none; }
+.recent-grade { font-weight: 800; min-width: 22px; text-align: center; color: #ffd700; }
+.recent-row.failed .recent-grade { color: #ff6b6b; }
+.recent-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-score { color: #ffd98a; }
+.recent-when { color: #ffffff77; font-size: .75rem; min-width: 74px; text-align: left; }
