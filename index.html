@@ -64,6 +64,11 @@
         <span class="menu-title">الإنجازات</span>
         <span class="menu-sub">افتح أوسمة كل ما تتقدم</span>
       </button>
+      <button class="menu-card" data-go="profile">
+        <span class="menu-icon">📊</span>
+        <span class="menu-title">ملفي</span>
+        <span class="menu-sub">إحصائياتك وأفضل نتايجك في كل مستوى</span>
+      </button>
       <button class="menu-card" data-go="settings">
         <span class="menu-icon">⚙️</span>
         <span class="menu-title">الإعدادات</span>
@@ -71,7 +76,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">1.6</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">1.7</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -178,6 +183,29 @@
     </div>
     <h3 class="maker-saved-title">إيقاعاتك المحفوظة</h3>
     <div id="maker-saved" class="maker-saved"></div>
+  </section>
+
+  <!-- ملفي -->
+  <section id="screen-profile" class="screen">
+    <header class="bar">
+      <button class="btn btn-back" data-go="home">→ رجوع</button>
+      <h2>ملفي</h2>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="prof-inner">
+      <div class="prof-rank">
+        <div class="prof-rank-top">
+          <span class="prof-rank-name" id="prof-rank">مبتدئ</span>
+          <span class="prof-rank-xp" id="prof-xp">٠ خبرة</span>
+        </div>
+        <div class="rank-bar"><div class="rank-fill" id="prof-rank-fill"></div></div>
+        <div class="prof-rank-next" id="prof-rank-next"></div>
+      </div>
+      <div class="prof-grid" id="prof-grid"></div>
+      <h3 class="prof-title">أفضل نتيجة في كل مستوى</h3>
+      <div class="prof-table" id="prof-table"></div>
+      <p class="hint-small">كل الأرقام دي محفوظة على جهازك بس.</p>
+    </div>
   </section>
 
   <!-- الإنجازات -->

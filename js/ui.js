@@ -17,7 +17,8 @@
     { id: 'daily-first', icon: '📅', name: 'مواظب',          desc: 'العب تحدي اليوم' },
     { id: 'endless-10k', icon: '♾️', name: 'ماراثون',        desc: 'عدّي ١٠ آلاف نقطة في بلا نهاية' },
     { id: 'hold-10',     icon: '🤝', name: 'إيد ثابتة',      desc: 'أكمل ١٠ نغمات مطوّلة' },
-    { id: 'beat-summit', icon: '🏔️', name: 'قاهر القمة',     desc: 'عدّي مستوى «القمة» الأخير' }
+    { id: 'beat-summit', icon: '🏔️', name: 'قاهر القمة',     desc: 'عدّي مستوى «القمة» الأخير' },
+    { id: 'streak-3',    icon: '🗓️', name: 'مواعيد ثابتة',   desc: 'العب تحدي اليوم ٣ أيام ورا بعض' }
   ];
 
   function checkAchievements(result, config, newUnlocks) {
@@ -36,6 +37,7 @@
     if (stars >= 15) tryUnlock('stars-15');
     if (d.beats.length >= 1) tryUnlock('maker-first');
     if ((d.holdCount || 0) >= 10) tryUnlock('hold-10');
+    if ((d.dailyStreak || 0) >= 3) tryUnlock('streak-3');
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
   }
 
@@ -60,7 +62,7 @@
     screens: {},
 
     init() {
-      ['splash', 'home', 'levels', 'game', 'results', 'maker', 'settings', 'achievements'].forEach(id => {
+      ['splash', 'home', 'levels', 'game', 'results', 'maker', 'settings', 'achievements', 'profile'].forEach(id => {
         this.screens[id] = document.getElementById('screen-' + id);
       });
       /* أزرار التنقل */
@@ -70,6 +72,7 @@
           if (go === 'endless') { this.startEndless(); return; }
           if (go === 'daily') { this.startDaily(); return; }
           if (go === 'achievements') { this.renderAchievements(); }
+          if (go === 'profile') { this.renderProfile(); }
           if (go === 'levels') this.renderLevels();
           if (go === 'home') this.renderHomeStats();
           this.show(go);
@@ -142,7 +145,61 @@
       el.innerHTML =
         '🏅 ' + cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '') + '<br>' +
         '⭐ ' + this.arNum(stars) + ' نجمة · 🎮 ' + this.arNum(d.totalPlays) + ' لعبة' +
+        (d.dailyStreak > 1 ? '<br>🔥 سلسلة التحدي: ' + this.arNum(d.dailyStreak) + ' أيام' : '') +
         (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '');
+    },
+
+    /* ---------- ملفي ---------- */
+    renderProfile() {
+      const d = IQAA.Store.get();
+      const { cur, next } = rankFor(d.xp || 0);
+      document.getElementById('prof-rank').textContent = cur.name;
+      document.getElementById('prof-xp').textContent = this.arNum(d.xp || 0) + ' خبرة';
+      let pct = 100;
+      if (next) {
+        const span = next.xp - cur.xp;
+        pct = Math.max(0, Math.min(100, Math.round(((d.xp || 0) - cur.xp) / span * 100)));
+        document.getElementById('prof-rank-next').textContent =
+          'باقي ' + this.arNum(next.xp - (d.xp || 0)) + ' خبرة على رتبة «' + next.name + '»';
+      } else {
+        document.getElementById('prof-rank-next').textContent = 'وصلت أعلى رتبة 🎉';
+      }
+      document.getElementById('prof-rank-fill').style.width = pct + '%';
+
+      const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
+      const acc = d.notesTotal ? Math.round(d.notesHit / d.notesTotal * 100) : 0;
+      const items = [
+        ['🎮', 'لعبات', this.arNum(d.totalPlays || 0)],
+        ['🎯', 'دقة عامة', this.arNum(acc) + '٪'],
+        ['🎵', 'نغمات مضبوطة', this.arNum(d.notesHit || 0)],
+        ['🔥', 'أطول كومبو', this.arNum(d.bestComboEver || 0)],
+        ['⭐', 'نجوم', this.arNum(stars) + ' / ' + this.arNum(IQAA.LEVELS.length * 3)],
+        ['🤝', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
+        ['♾️', 'بلا نهاية', this.arNum(d.endlessBest || 0)],
+        ['🗓️', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام']
+      ];
+      const grid = document.getElementById('prof-grid');
+      grid.innerHTML = items.map(it =>
+        '<div class="prof-item"><span class="prof-ico">' + it[0] + '</span>' +
+        '<span class="prof-val">' + it[2] + '</span>' +
+        '<span class="prof-label">' + it[1] + '</span></div>'
+      ).join('');
+
+      const table = document.getElementById('prof-table');
+      table.innerHTML = '';
+      IQAA.LEVELS.forEach((lv, i) => {
+        const best = d.bests[lv.id];
+        const locked = i >= d.unlocked;
+        const row = document.createElement('div');
+        row.className = 'prof-row' + (best ? ' has' : '') + (locked ? ' off' : '');
+        row.innerHTML =
+          '<span class="prof-num">' + this.arNum(i + 1) + '</span>' +
+          '<span class="prof-lv"></span>' +
+          '<span class="prof-score">' + (locked ? '🔒' : (best ? this.arNum(best.score) : '—')) + '</span>' +
+          '<span class="prof-grade">' + (best ? best.grade : '') + '</span>';
+        row.querySelector('.prof-lv').textContent = lv.name;
+        table.appendChild(row);
+      });
     },
 
     renderLevels() {
@@ -202,6 +259,17 @@
         theme: ['#0d2a1c', '#04150d']
       };
       const song = IQAA.generateSong(def);
+      const st = IQAA.Store.touchDaily(dstr);
+      const newUnlocks = [];
+      checkAchievements(null, { dailyId: def.id, levelIndex: -3 }, newUnlocks);
+      if (st.isNew && st.streak > 1) setTimeout(() => this.toast('🔥 سلسلة تحدي اليوم: ' + this.arNum(st.streak) + ' أيام ورا بعض', 3000), 400);
+      if (newUnlocks.length) {
+        const names = newUnlocks.map(id => {
+          const a = ACHIEVEMENTS.find(x => x.id === id);
+          return a ? a.icon + ' ' + a.name : id;
+        });
+        setTimeout(() => this.toast('🏆 إنجاز جديد: ' + names.join('، '), 3500), st.isNew && st.streak > 1 ? 3600 : 400);
+      }
       this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme });
     },
 
@@ -235,6 +303,12 @@
       const d = IQAA.Store.get();
       let newBest = false;
       if (result.holdsCompleted) IQAA.Store.addHolds(result.holdsCompleted);
+      const c = result.counts || {};
+      IQAA.Store.addPlayStats({
+        hits: (c.perfect || 0) + (c.good || 0) + (c.ok || 0),
+        total: (c.perfect || 0) + (c.good || 0) + (c.ok || 0) + (c.miss || 0),
+        combo: result.maxCombo || 0
+      });
       if (config.levelIndex >= 0) {
         const lvId = IQAA.LEVELS[config.levelIndex].id;
         if (!result.failed) {

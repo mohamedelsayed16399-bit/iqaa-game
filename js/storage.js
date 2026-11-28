@@ -12,7 +12,12 @@
     totalPlays: 0,
     ach: {},          /* الإنجازات المفتوحة */
     holdCount: 0,     /* عدد النغمات المطولة المكتملة */
-    xp: 0             /* نقاط الخبرة */
+    xp: 0,            /* نقاط الخبرة */
+    notesHit: 0,      /* إجمالي النغمات المضبوطة */
+    notesTotal: 0,    /* إجمالي النغمات اللي اتعرضت */
+    bestComboEver: 0, /* أطول كومبو على الإطلاق */
+    dailyStreak: 0,   /* أيام ورا بعض في تحدي اليوم */
+    lastDaily: null   /* تاريخ آخر تحدي (yyyy-mm-dd) */
   };
 
   let data = null;
@@ -92,6 +97,26 @@
       d.xp = (d.xp || 0) + Math.round(n);
       save();
       return d.xp;
+    },
+    /* إحصائيات تراكمية بعد كل مستوى */
+    addPlayStats(o) {
+      const d = load();
+      d.notesHit = (d.notesHit || 0) + (o.hits || 0);
+      d.notesTotal = (d.notesTotal || 0) + (o.total || 0);
+      if ((o.combo || 0) > (d.bestComboEver || 0)) d.bestComboEver = o.combo;
+      save();
+    },
+    /* سلسلة تحدي اليوم: يوم ورا يوم */
+    touchDaily(todayStr) {
+      const d = load();
+      if (d.lastDaily === todayStr) return { streak: d.dailyStreak || 0, isNew: false };
+      const y = new Date(todayStr + 'T00:00:00Z');
+      y.setUTCDate(y.getUTCDate() - 1);
+      const yStr = y.toISOString().slice(0, 10);
+      d.dailyStreak = (d.lastDaily === yStr) ? (d.dailyStreak || 0) + 1 : 1;
+      d.lastDaily = todayStr;
+      save();
+      return { streak: d.dailyStreak, isNew: true };
     }
   };
 })();
