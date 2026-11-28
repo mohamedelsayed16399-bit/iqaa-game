@@ -446,6 +446,17 @@
       }
     },
 
+    /* رابط مباشر: اللي يفتحه يلاقي الإيقاع اتضاف عنده */
+    shareLink(b) {
+      const url = location.origin + location.pathname + '?b=' + this.encodeBeat(b);
+      const done = () => IQAA.UI.toast('الرابط اتنسخ — اللي يفتحه هيلاقي الإيقاع عنده 🔗', 3000);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => prompt('انسخ الرابط ده:', url));
+      } else {
+        prompt('انسخ الرابط ده:', url);
+      }
+    },
+
     importCode() {
       const code = prompt('الصق كود الإيقاع هنا:');
       if (code === null) return;
@@ -507,6 +518,10 @@
         btnCode.className = 'btn btn-ghost';
         btnCode.textContent = '📋 كود';
         btnCode.addEventListener('click', () => this.shareCode(b));
+        const btnLink = document.createElement('button');
+        btnLink.className = 'btn btn-ghost';
+        btnLink.textContent = '🔗 رابط';
+        btnLink.addEventListener('click', () => this.shareLink(b));
         const btnDup = document.createElement('button');
         btnDup.className = 'btn btn-ghost';
         btnDup.textContent = '⧉ نسخ';

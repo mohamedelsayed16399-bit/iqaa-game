@@ -250,6 +250,7 @@
           ? '✓ نتيجتك الأسبوع ده: ' + this.arNum(wb.score) + ' (' + wb.grade + ')'
           : 'أصعب وأطول — بيتجدد كل أسبوع';
       }
+      this.renderMissions();
       /* نصيحة اليوم — بتتغير كل يوم */
       const tipEl = document.getElementById('home-tip');
       if (tipEl) {
@@ -426,6 +427,68 @@
       this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme });
     },
 
+    /* مهام اليوم: ٣ مهام بتتجدد كل يوم */
+    MISSION_POOL: [
+      { k: 'play3', text: 'العب ٣ جيمات النهاردة', test: (r, c, d) => (d.playsToday && d.playsToday.n >= 3) },
+      { k: 'combo40', text: 'اعمل كومبو ٤٠ أو أكتر', test: (r) => r.maxCombo >= 40 },
+      { k: 'gradeA', text: 'جيب تقدير A أو أعلى', test: (r) => !r.failed && (r.grade === 'A' || r.grade === 'S') },
+      { k: 'acc90', text: 'دقة ٩٠٪ أو أكتر في جيم', test: (r) => !r.failed && r.acc >= 90 },
+      { k: 'daily', text: 'كمّل تحدي اليوم', test: (r, c) => !r.failed && !!c.dailyId },
+      { k: 'weekly', text: 'كمّل تحدي الأسبوع', test: (r, c) => !r.failed && !!c.weeklyId },
+      { k: 'makerplay', text: 'العب إيقاع من صنعك', test: (r, c) => !r.failed && c.levelIndex === -1 },
+      { k: 'fc', text: 'جيم كامل من غير ولا Miss', test: (r) => !!r.fullCombo }
+    ],
+
+    todayMissions() {
+      const t = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+      let a = 0;
+      for (let i = 0; i < t.length; i++) a = (a * 31 + t.charCodeAt(i)) | 0;
+      /* mulberry32: مولّد أرقام عشوائية دقيق في ٣٢ بت */
+      const rnd = () => {
+        a = a + 0x6D2B79F5 | 0;
+        let z = Math.imul(a ^ a >>> 15, 1 | a);
+        z = z + Math.imul(z ^ z >>> 7, 61 | z) ^ z;
+        return ((z ^ z >>> 14) >>> 0) / 4294967296;
+      };
+      const pool = this.MISSION_POOL.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      return pool.slice(0, 3);
+    },
+
+    checkMissions(result, config) {
+      const d = IQAA.Store.get();
+      const done = IQAA.Store.missionState().done;
+      for (const m of this.todayMissions()) {
+        if (done.indexOf(m.k) !== -1) continue;
+        let ok = false;
+        try { ok = m.test(result, config, d); } catch (e) { ok = false; }
+        if (ok && IQAA.Store.markMission(m.k)) {
+          setTimeout(() => this.toast('مهمة خلصت: ' + m.text + ' 🎯', 2600), 900);
+        }
+      }
+    },
+
+    renderMissions() {
+      const box = document.getElementById('missions-box');
+      if (!box) return;
+      const done = IQAA.Store.missionState().done;
+      const ms = this.todayMissions();
+      const allDone = ms.every(m => done.indexOf(m.k) !== -1);
+      box.innerHTML = '<h3 class="missions-title">مهام اليوم 🎯</h3>' +
+        ms.map(m => {
+          const isDone = done.indexOf(m.k) !== -1;
+          return '<div class="mission-row' + (isDone ? ' done' : '') + '">' +
+            '<span class="mission-check">' + (isDone ? '✓' : '○') + '</span>' +
+            '<span class="mission-text"></span></div>';
+        }).join('') +
+        (allDone ? '<p class="missions-all">كل مهام النهاردة خلصت — بطل 🔥</p>' : '');
+      const texts = box.querySelectorAll('.mission-text');
+      ms.forEach((m, i) => { texts[i].textContent = m.text; });
+    },
+
     /* تحدي الأسبوع: أصعب وأطول، بيتجدد كل أسبوع بتوقيت القاهرة */
     weekId() {
       const now = new Date(Date.now() + 2 * 3600000);
@@ -489,6 +552,8 @@
       let newWave = false;
       if (result.holdsCompleted) IQAA.Store.addHolds(result.holdsCompleted);
       if (result.lanes) IQAA.Store.addLaneStats(result.lanes);
+      IQAA.Store.touchPlay();
+      this.checkMissions(result, config);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({
         hits: (c.perfect || 0) + (c.good || 0) + (c.ok || 0),

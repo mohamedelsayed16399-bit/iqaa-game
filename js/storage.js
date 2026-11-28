@@ -112,6 +112,29 @@
       if ((o.combo || 0) > (d.bestComboEver || 0)) d.bestComboEver = o.combo;
       save();
     },
+    /* عداد جيمات النهاردة (لمهام اليوم) */
+    touchPlay() {
+      const d = load();
+      const t = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+      if (!d.playsToday || d.playsToday.date !== t) d.playsToday = { date: t, n: 0 };
+      d.playsToday.n++;
+      save();
+      return d.playsToday.n;
+    },
+    /* حالة مهام اليوم */
+    missionState() {
+      const d = load();
+      const t = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+      if (!d.missionDay || d.missionDay.date !== t) { d.missionDay = { date: t, done: [] }; save(); }
+      return d.missionDay;
+    },
+    markMission(k) {
+      const ms = this.missionState();
+      if (ms.done.includes(k)) return false;
+      ms.done.push(k);
+      save();
+      return true;
+    },
     /* إحصائيات تراكمية لكل مسار */
     addLaneStats(lanes) {
       const d = load();
