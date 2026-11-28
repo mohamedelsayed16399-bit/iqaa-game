@@ -682,3 +682,11 @@ body.has-kbd .kbd-hint { display: block; }
   50% { outline-color: #ffd70055; }
 }
 .level-acc { font-size: 11px; opacity: 0.85; }
+
+/* سجل التحديات في ملفي */
+.duel-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; margin: 5px 0; background: rgba(255,255,255,0.05); border-radius: 10px; border-inline-start: 3px solid #555; }
+.duel-row.won { border-inline-start-color: #3ddc97; }
+.duel-row.lost { border-inline-start-color: #ff5d8f; }
+.duel-ico { font-size: 15px; }
+.duel-name { flex: 1; font-size: 13px; }
+.duel-score { font-size: 12px; opacity: 0.85; }

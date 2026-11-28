@@ -408,6 +408,24 @@
           });
         }
       }
+      /* سجل التحديات */
+      const duelBox = document.getElementById('duel-history');
+      if (duelBox) {
+        const duels = (d.duels || []).slice(0, 5);
+        if (!duels.length) {
+          duelBox.innerHTML = '<p class="hint-small">لسه مفيش تحديات — من شاشة النتيجة دوس «⚔️ تحدّ صاحبك» وابعتله الرابط.</p>';
+        } else {
+          duelBox.innerHTML = '';
+          duels.forEach(du => {
+            const row = document.createElement('div');
+            row.className = 'duel-row ' + (du.won ? 'won' : 'lost');
+            row.innerHTML = '<span class="duel-ico">' + (du.won ? '🏆' : '😤') + '</span>' +
+              '<span class="duel-name">' + du.title + '</span>' +
+              '<span class="duel-score">' + this.arNum(du.me) + ' × ' + this.arNum(du.rival) + '</span>';
+            duelBox.appendChild(row);
+          });
+        }
+      }
       /* منحنى الدقة لآخر الجيمات */
       const trend = document.getElementById('acc-trend');
       if (trend) {
@@ -1060,6 +1078,11 @@
       if (deltaEl) {
         if (config.rivalScore != null && !result.failed) {
           const won = result.score > config.rivalScore;
+          const def = config.levelIndex >= 0 ? IQAA.LEVELS[config.levelIndex] : null;
+          IQAA.Store.addDuel({
+            title: def ? def.name : result.title,
+            me: result.score, rival: config.rivalScore, won, at: Date.now()
+          });
           deltaEl.textContent = won
             ? '🏆 كسبت التحدي! رقمك ' + this.arNum(result.score) + ' مقابل ' + this.arNum(config.rivalScore) + ' لصاحبك'
             : '⚔️ صاحبك كسب المرة دي — رقمك ' + this.arNum(result.score) + ' مقابل ' + this.arNum(config.rivalScore) + '. حاول تاني!';

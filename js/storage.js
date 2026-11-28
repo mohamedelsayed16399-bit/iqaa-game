@@ -212,6 +212,14 @@
       return true;
     },
     /* إحصائيات تراكمية لكل مسار */
+    addDuel(entry) {
+      const d = load();
+      d.duels = d.duels || [];
+      d.duels.unshift(entry);
+      if (d.duels.length > 20) d.duels.length = 20;
+      save();
+    },
+
     addLaneStats(lanes) {
       const d = load();
       if (!lanes || !lanes.hits) return;
