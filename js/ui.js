@@ -809,7 +809,9 @@
     launch(config) {
       this.stopPreview();
       config.hardcore = !!IQAA.Store.get().settings.hardcore;
-      if (config.hardcore && config.title && config.title.indexOf('💀') !== 0) config.title = '💀 ' + config.title;
+      config.mirror = !!IQAA.Store.get().settings.mirror;
+      const _mods = (config.hardcore ? '💀 ' : '') + (config.mirror ? '🪞 ' : '');
+      if (_mods && config.title && config.title.indexOf('💀') !== 0 && config.title.indexOf('🪞') !== 0) config.title = _mods + config.title;
       lastConfig = config;
       this.show('game');
       IQAA.Game.start(config, (result, cfg) => this.showResults(result, cfg));
@@ -1391,6 +1393,14 @@
         shapes.addEventListener('change', () => {
           IQAA.Store.updateSettings({ laneShapes: shapes.checked });
           this.toast(shapes.checked ? 'كل مسار ليه شكل مميز دلوقتي 🔷' : 'رجعنا للألوان بس');
+        });
+      }
+      const mir = document.getElementById('set-mirror');
+      if (mir) {
+        mir.checked = !!s.mirror;
+        mir.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ mirror: mir.checked });
+          this.toast(mir.checked ? 'وضع المرآة شغال 🪞 — المسارات اتعكست' : 'المرآة اتقفلت — المسارات رجعت طبيعي');
         });
       }
       speed.addEventListener('change', () => {

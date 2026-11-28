@@ -132,6 +132,8 @@
       this.pointerLanes = {};
       this.palette = SKINS[(IQAA.Store.get().settings.skin)] || SKINS.classic;
       this.laneShapes = !!IQAA.Store.get().settings.laneShapes;
+      this.mirror = !!config.mirror;
+      if (this.mirror) this.notes.forEach(n => { n.lane = 3 - n.lane; });
       this.approach = config.approach || Math.max(1.0, 1.7 - (this.song.bpm - 90) / 100);
       const spd = IQAA.Store.get().settings.speed;
       if (spd === 'slow') this.approach *= 1.25;
