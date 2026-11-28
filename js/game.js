@@ -376,6 +376,11 @@
             this.score += bonus;
             this.spawnParticles(lane, 'perfect');
             IQAA.Audio.sfxHit('perfect');
+            const jel = this.els.judgment;
+            jel.textContent = '🤝 ثبات +' + IQAA.UI.arNum(bonus);
+            jel.className = 'judgment j-perfect';
+            void jel.offsetWidth;
+            jel.classList.add('show');
             this.updateHUD();
           } else {
             this.laneFlash[lane] = Math.max(this.laneFlash[lane], 0.4);
@@ -481,10 +486,12 @@
           tailY = Math.min(H + 30, this.noteY(n.t + n.len, st, hitY));
           ctx.fillStyle = this.palette[n.lane] + '55';
           const bw = r * 0.9;
-          ctx.fillRect(x - bw / 2, headY, bw, Math.max(0, tailY - headY));
+          const topY = Math.min(headY, tailY);
+          const beamH = Math.abs(tailY - headY);
+          ctx.fillRect(x - bw / 2, topY, bw, beamH);
           ctx.strokeStyle = this.palette[n.lane];
           ctx.lineWidth = 2;
-          ctx.strokeRect(x - bw / 2, headY, bw, Math.max(0, tailY - headY));
+          ctx.strokeRect(x - bw / 2, topY, bw, beamH);
           /* رأس النغمة */
           ctx.shadowColor = this.palette[n.lane];
           ctx.shadowBlur = 14;
