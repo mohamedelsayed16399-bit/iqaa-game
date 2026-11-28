@@ -285,7 +285,7 @@
 
     startEndless() {
       const song = this.buildEndlessSong();
-      this.launch({ song, title: 'بلا نهاية', levelIndex: -2 });
+      this.launch({ song, title: 'بلا نهاية', levelIndex: -2, endlessBest: IQAA.Store.get().endlessBest || 0 });
     },
 
     buildEndlessSong() {

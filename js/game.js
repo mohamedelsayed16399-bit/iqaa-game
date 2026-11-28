@@ -120,6 +120,14 @@
       this.curBpm = 0;
       const bpmEl = document.getElementById('hud-bpm');
       bpmEl.classList.toggle('hidden', !this.chunkMarks);
+      this.bestTarget = config.endlessBest || 0;
+      this.bestBeaten = false;
+      const bestEl = document.getElementById('hud-best');
+      if (bestEl) {
+        bestEl.classList.toggle('hidden', !this.bestTarget);
+        bestEl.classList.remove('beaten');
+        if (this.bestTarget) bestEl.textContent = 'قياسي ' + IQAA.UI.arNum(this.bestTarget);
+      }
       IQAA.Audio.init();
       IQAA.Audio.setVolume(IQAA.Store.get().settings.volume);
       this.resize();
@@ -470,6 +478,12 @@
       this.els.score.textContent = IQAA.UI.arNum(this.score);
       this.els.combo.textContent = IQAA.UI.arNum(this.combo);
       this.els.energy.style.width = Math.max(0, this.energy) + '%';
+      if (this.bestTarget && !this.bestBeaten && this.score > this.bestTarget) {
+        this.bestBeaten = true;
+        const bestEl = document.getElementById('hud-best');
+        if (bestEl) { bestEl.classList.add('beaten'); bestEl.textContent = '🎉 كسرت رقمك!'; }
+        IQAA.UI.toast('🎉 كسرت رقمك القياسي في بلا نهاية!', 2600);
+      }
     },
 
     finish(failed) {

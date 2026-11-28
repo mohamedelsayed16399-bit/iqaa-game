@@ -462,3 +462,13 @@ html, body {
 .continue-arrow { font-size: 16px; color: var(--accent2); }
 
 #tutorial { z-index: 60; }
+
+/* ===== هدف بلا نهاية ===== */
+.hud-best {
+  position: absolute; top: calc(58px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+  background: rgba(20,10,45,.8); border: 1px solid rgba(255,255,255,.16);
+  color: var(--muted); font-size: 12px; font-weight: 800;
+  padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+  pointer-events: none;
+}
+.hud-best.beaten { color: var(--gold); border-color: rgba(255,201,61,.6); animation: pulse 1s infinite; }
