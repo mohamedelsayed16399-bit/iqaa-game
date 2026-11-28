@@ -23,6 +23,17 @@
         history.replaceState(null, '', location.pathname);
       }
     } catch (e) { /* نتجاهل */ }
+    /* تحدي صديق من رابط ؟duel=D<مستوى>-<رقم> */
+    try {
+      const dq = new URLSearchParams(location.search).get('duel');
+      if (dq) {
+        const m = dq.match(/^D(\d+)-(\d+)$/);
+        if (m && IQAA.LEVELS[+m[1]] && +m[2] > 0) {
+          window.IQAA_PENDING_DUEL = { levelIndex: +m[1], rivalScore: +m[2] };
+        }
+        history.replaceState(null, '', location.pathname);
+      }
+    } catch (e) { /* نتجاهل */ }
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => { /* مش مشكلة */ });
     }

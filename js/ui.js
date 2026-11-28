@@ -131,8 +131,13 @@
         IQAA.Audio.init();
         this.renderHomeStats();
         this.show('home');
-        if (!IQAA.Store.get().settings.tutorialSeen) setTimeout(() => this.showTutorial(), 450);
+        if (window.IQAA_PENDING_DUEL) {
+          const pd = window.IQAA_PENDING_DUEL;
+          window.IQAA_PENDING_DUEL = null;
+          setTimeout(() => this.startDuel(pd.levelIndex, pd.rivalScore), 300);
+        } else if (!IQAA.Store.get().settings.tutorialSeen) setTimeout(() => this.showTutorial(), 450);
       });
+      document.getElementById('btn-duel').addEventListener('click', () => this.shareDuel());
       document.getElementById('btn-continue').addEventListener('click', () => {
         const i = this.nextLevelIndex();
         if (i !== null) this.startLevel(i);
@@ -1053,7 +1058,13 @@
       /* فرق النقاط عن الرقم السابق */
       const deltaEl = document.getElementById('results-delta');
       if (deltaEl) {
-        if (prevBestScore > 0 && !result.failed && !config.practice) {
+        if (config.rivalScore != null && !result.failed) {
+          const won = result.score > config.rivalScore;
+          deltaEl.textContent = won
+            ? '🏆 كسبت التحدي! رقمك ' + this.arNum(result.score) + ' مقابل ' + this.arNum(config.rivalScore) + ' لصاحبك'
+            : '⚔️ صاحبك كسب المرة دي — رقمك ' + this.arNum(result.score) + ' مقابل ' + this.arNum(config.rivalScore) + '. حاول تاني!';
+          deltaEl.classList.remove('hidden');
+        } else if (prevBestScore > 0 && !result.failed && !config.practice) {
           const diff = result.score - prevBestScore;
           deltaEl.textContent = diff > 0
             ? '📈 تحسّنت ' + this.arNum(diff) + ' نقطة عن رقمك السابق (' + this.arNum(prevBestScore) + ')'
@@ -1077,10 +1088,42 @@
         setTimeout(() => this.toast('🏆 إنجاز جديد: ' + names.join('، '), 3500), 700);
       }
 
+      const duelBtn = document.getElementById('btn-duel');
+      if (duelBtn) duelBtn.classList.toggle('hidden', !(config.levelIndex >= 0 && !result.failed));
       const nextBtn = document.getElementById('btn-next-level');
         const hasNext = config.levelIndex >= 0 && config.levelIndex + 1 < IQAA.LEVELS.length && !result.failed;
       nextBtn.classList.toggle('hidden', !hasNext);
       this.show('results');
+    },
+
+    /* لعبة بكود تحدي من صديق */
+    startDuel(idx, rivalScore) {
+      const def = IQAA.LEVELS[idx];
+      if (!def) return;
+      const song = IQAA.generateSong(def);
+      this.launch({
+        song, title: '⚔️ تحدي صديق · ' + def.name,
+        levelIndex: idx, theme: def.theme,
+        targetScore: rivalScore, rivalScore, scale: def.scale
+      });
+      this.toast('⚔️ تحدي! اكسر رقم صاحبك: ' + this.arNum(rivalScore) + ' نقطة', 3500);
+    },
+
+    shareDuel() {
+      if (!this._lastResult) return;
+      const { result, config } = this._lastResult;
+      if (!(config.levelIndex >= 0)) return;
+      const code = 'D' + config.levelIndex + '-' + result.score;
+      const url = location.origin + location.pathname + '?duel=' + code;
+      const text = '⚔️ تحدي إيقاع! جبت ' + this.arNum(result.score) + ' نقطة في «' + result.title + '». العب نفس المستوى بنفس الإيقاع واكسر رقمي: ' + url;
+      const done = () => this.toast('رابط التحدي اتنسخ — ابعته لصاحبك ⚔️');
+      if (navigator.share) {
+        navigator.share({ text }).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => prompt('انسخ التحدي ده:', text));
+      } else {
+        prompt('انسخ التحدي ده:', text);
+      }
     },
 
     shareResult() {
