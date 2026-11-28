@@ -140,7 +140,7 @@
       if (this.progFill) this.progFill.style.width = '0%';
       const bpmEl = document.getElementById('hud-bpm');
       bpmEl.classList.toggle('hidden', !this.chunkMarks);
-      this.bestTarget = config.endlessBest || 0;
+      this.bestTarget = config.endlessBest || config.targetScore || 0;
       this.bestBeaten = false;
       const bestEl = document.getElementById('hud-best');
       if (bestEl) {
@@ -566,7 +566,7 @@
         this.bestBeaten = true;
         const bestEl = document.getElementById('hud-best');
         if (bestEl) { bestEl.classList.add('beaten'); bestEl.textContent = '🎉 كسرت رقمك!'; }
-        IQAA.UI.toast('🎉 كسرت رقمك القياسي في بلا نهاية!', 2600);
+        IQAA.UI.toast('🎉 كسرت رقمك القياسي!', 2600);
       }
     },
 

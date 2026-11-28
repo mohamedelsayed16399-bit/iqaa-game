@@ -447,7 +447,8 @@
       const def = IQAA.LEVELS[i];
       const practice = !!IQAA.Store.get().settings.practice;
       const song = IQAA.generateSong(practice ? Object.assign({}, def, { bpm: Math.round(def.bpm * 0.75) }) : def);
-      this.launch({ song, title: (practice ? '🎯 تدريب · ' : '') + def.name, levelIndex: i, theme: def.theme, practice });
+      const best = IQAA.Store.best(def.id);
+      this.launch({ song, title: (practice ? '🎯 تدريب · ' : '') + def.name, levelIndex: i, theme: def.theme, practice, targetScore: best ? best.score : 0 });
     },
 
     startCustomLevel(song, title) {
@@ -482,7 +483,8 @@
         });
         setTimeout(() => this.toast('🏆 إنجاز جديد: ' + names.join('، '), 3500), st.isNew && st.streak > 1 ? 3600 : 400);
       }
-      this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme });
+      const best = IQAA.Store.best(def.id);
+      this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme, targetScore: best ? best.score : 0 });
     },
 
     /* مهام اليوم: ٣ مهام بتتجدد كل يوم */
@@ -571,7 +573,8 @@
         theme: ['#2a0d1e', '#150410']
       };
       const song = IQAA.generateSong(def);
-      this.launch({ song, title: 'تحدي الأسبوع 🗓️', levelIndex: -4, weeklyId: def.id, theme: def.theme });
+      const best = IQAA.Store.best(def.id);
+      this.launch({ song, title: 'تحدي الأسبوع 🗓️', levelIndex: -4, weeklyId: def.id, theme: def.theme, targetScore: best ? best.score : 0 });
     },
 
     startEndless() {
