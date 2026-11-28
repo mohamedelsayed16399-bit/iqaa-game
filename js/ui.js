@@ -18,7 +18,8 @@
     { id: 'endless-10k', icon: '♾️', name: 'ماراثون',        desc: 'عدّي ١٠ آلاف نقطة في بلا نهاية' },
     { id: 'hold-10',     icon: '🤝', name: 'إيد ثابتة',      desc: 'أكمل ١٠ نغمات مطوّلة' },
     { id: 'beat-summit', icon: '🏔️', name: 'قاهر القمة',     desc: 'عدّي مستوى «القمة» الأخير' },
-    { id: 'streak-3',    icon: '🗓️', name: 'مواعيد ثابتة',   desc: 'العب تحدي اليوم ٣ أيام ورا بعض' }
+    { id: 'streak-3',    icon: '🗓️', name: 'مواعيد ثابتة',   desc: 'العب تحدي اليوم ٣ أيام ورا بعض' },
+    { id: 'plays-25',    icon: '🎹', name: 'مدمن إيقاع',     desc: 'العب ٢٥ لعبة' }
   ];
 
   function checkAchievements(result, config, newUnlocks) {
@@ -39,6 +40,7 @@
     if (d.beats.length >= 1) tryUnlock('maker-first');
     if ((d.holdCount || 0) >= 10) tryUnlock('hold-10');
     if ((d.dailyStreak || 0) >= 3) tryUnlock('streak-3');
+    if (d.totalPlays >= 25) tryUnlock('plays-25');
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
   }
 
@@ -643,6 +645,7 @@
         }
       });
       document.getElementById('btn-calibrate').addEventListener('click', () => this.calibrate());
+      document.getElementById('btn-tutorial').addEventListener('click', () => this.showTutorial());
     },
 
     calibrate() {
