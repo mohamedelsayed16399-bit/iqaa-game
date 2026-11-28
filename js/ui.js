@@ -200,7 +200,8 @@
         const hh = Math.floor(rem / 3600000), mm = Math.floor(rem % 3600000 / 60000);
         const todayId = 'daily-' + new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
         const played = !!d.bests[todayId];
-        dsub.textContent = (played ? '✓ لعبت تحدي النهارده · ' : '') + 'التحدي الجاي بعد ' + this.arNum(hh) + ' س ' + this.arNum(mm) + ' د';
+        const streakRisk = !played && (d.dailyStreak || 0) > 1 ? '🔥 سلسلتك ' + this.arNum(d.dailyStreak) + ' أيام هتضيع لو ما لعبتش! · ' : '';
+        dsub.textContent = streakRisk + (played ? '✓ لعبت تحدي النهارده · ' : '') + 'التحدي الجاي بعد ' + this.arNum(hh) + ' س ' + this.arNum(mm) + ' د';
       }
       el.innerHTML =
         '🏅 ' + cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '') + '<br>' +

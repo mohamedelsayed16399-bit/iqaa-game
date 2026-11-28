@@ -436,8 +436,23 @@
         btnCode.className = 'btn btn-ghost';
         btnCode.textContent = '📋 كود';
         btnCode.addEventListener('click', () => this.shareCode(b));
+        const btnDup = document.createElement('button');
+        btnDup.className = 'btn btn-ghost';
+        btnDup.textContent = '⧉ نسخ';
+        btnDup.addEventListener('click', () => {
+          IQAA.Store.addBeat({
+            id: 'beat-' + Date.now(),
+            name: b.name + ' نسخة',
+            bpm: b.bpm, scale: b.scale, steps: b.steps || 16,
+            grid: b.grid.map(row => row.slice()),
+            created: Date.now()
+          });
+          this.renderSaved();
+          IQAA.UI.toast('اتعملت نسخة من «' + b.name + '» ⧉');
+        });
         el.appendChild(info);
         el.appendChild(btnCode);
+        el.appendChild(btnDup);
         el.appendChild(btnLoad);
         el.appendChild(btnPlay);
         el.appendChild(btnDel);
