@@ -84,6 +84,14 @@
         if (lane !== null) this.laneUp(lane);
       });
       document.getElementById('btn-pause').addEventListener('click', () => this.pause());
+      const pvol = document.getElementById('pause-volume');
+      if (pvol) {
+        pvol.addEventListener('input', () => {
+          const v = pvol.value / 100;
+          IQAA.Audio.setVolume(v);
+          IQAA.Store.updateSettings({ volume: v });
+        });
+      }
       document.getElementById('btn-resume').addEventListener('click', () => this.resume());
       document.getElementById('btn-restart').addEventListener('click', () => {
         this.stopAll();
@@ -185,6 +193,8 @@
       if (!this.running || this.finished) return;
       this.paused = true;
       if (this.player) this.player.pause();
+      const pvol2 = document.getElementById('pause-volume');
+      if (pvol2) pvol2.value = Math.round((IQAA.Store.get().settings.volume || 0) * 100);
       const statsEl = document.getElementById('pause-stats');
       if (statsEl) {
         const st = Math.max(0, this.songTime());

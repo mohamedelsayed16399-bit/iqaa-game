@@ -105,6 +105,17 @@
         const i = this.nextLevelIndex();
         if (i !== null) this.startLevel(i);
       });
+      const randBtn = document.getElementById('btn-random-level');
+      if (randBtn) {
+        randBtn.addEventListener('click', () => {
+          const d = IQAA.Store.get();
+          const pool = IQAA.LEVELS.map((lv, i) => i).filter(i => i < d.unlocked);
+          if (!pool.length) { this.toast('لسه مفيش مستويات مفتوحة'); return; }
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          this.toast('🎲 وقع الاختيار على «' + IQAA.LEVELS[pick].name + '»');
+          this.startLevel(pick);
+        });
+      }
       this.bindTutorial();
       /* النتائج */
       document.getElementById('btn-retry').addEventListener('click', () => {

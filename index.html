@@ -93,7 +93,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.11</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.12</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -108,6 +108,9 @@
         <input type="checkbox" id="set-practice">
         <span>🎯 وضع التدريب — المستوى بيبقى أبطأ ٢٥٪ وبدون خسارة، ومش بيتحسب في أفضل نتيجة</span>
       </label>
+    </div>
+    <div class="levels-head">
+      <button id="btn-random-level" class="btn btn-accent">🎲 مستوى عشوائي</button>
     </div>
     <div id="levels-grid" class="levels-grid"></div>
   </section>
@@ -139,6 +142,9 @@
       <div class="panel">
         <h2>وقفة</h2>
         <p id="pause-stats" class="pause-stats"></p>
+        <label class="pause-vol">🔊 الصوت
+          <input type="range" id="pause-volume" min="0" max="100" value="80">
+        </label>
         <button id="btn-resume" class="btn btn-primary">كمل</button>
         <button id="btn-restart" class="btn btn-ghost">من الأول</button>
         <button id="btn-quit" class="btn btn-ghost">اخرج للقائمة</button>
