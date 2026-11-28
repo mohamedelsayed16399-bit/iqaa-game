@@ -314,6 +314,7 @@
     showResults(result, config) {
       const d = IQAA.Store.get();
       let newBest = false;
+      let prevBestScore = 0;
       if (result.holdsCompleted) IQAA.Store.addHolds(result.holdsCompleted);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({
@@ -324,6 +325,8 @@
       if (config.levelIndex >= 0) {
         const lvId = IQAA.LEVELS[config.levelIndex].id;
         if (!result.failed && !config.practice) {
+          const prev = IQAA.Store.best(lvId);
+          prevBestScore = prev ? prev.score : 0;
           newBest = IQAA.Store.recordBest(lvId, {
             score: result.score, acc: result.acc, grade: result.grade,
             stars: result.stars, combo: result.maxCombo
@@ -334,6 +337,7 @@
           IQAA.Store.save();
         }
       } else if (config.levelIndex === -2) {
+        prevBestScore = IQAA.Store.get().endlessBest || 0;
         newBest = IQAA.Store.setEndlessBest(result.score);
         IQAA.Store.get().totalPlays++;
         IQAA.Store.save();
@@ -407,6 +411,19 @@
       }
       xpEl.classList.remove('hidden');
       document.getElementById('results-newbest').classList.toggle('hidden', !newBest);
+      /* فرق النقاط عن الرقم السابق */
+      const deltaEl = document.getElementById('results-delta');
+      if (deltaEl) {
+        if (prevBestScore > 0 && !result.failed && !config.practice) {
+          const diff = result.score - prevBestScore;
+          deltaEl.textContent = diff > 0
+            ? '📈 تحسّنت ' + this.arNum(diff) + ' نقطة عن رقمك السابق (' + this.arNum(prevBestScore) + ')'
+            : '🎯 رقمك القياسي ' + this.arNum(prevBestScore) + ' — ينقصك ' + this.arNum(prevBestScore - result.score) + ' نقطة عشان تكسره';
+          deltaEl.classList.remove('hidden');
+        } else {
+          deltaEl.classList.add('hidden');
+        }
+      }
       document.getElementById('results-fullcombo').classList.toggle('hidden', !result.fullCombo);
       this._lastResult = { result, config };
 

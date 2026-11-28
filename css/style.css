@@ -518,3 +518,7 @@ body.light .tut-dot.on { background: var(--accent); }
 #hud-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--good)); border-radius: 2px; transition: width .15s linear; }
 body.light #hud-progress { background: rgba(0,0,0,.12); }
 .pause-stats { font-size: 13px; color: var(--muted); margin: 4px 0 10px; line-height: 1.7; }
+
+/* ===== بطاقة الاستعداد + فرق الرقم القياسي (v2.7) ===== */
+.ready-card { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 22px; font-size: 16px; font-weight: 800; color: var(--text); z-index: 6; white-space: nowrap; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.results-delta { font-size: 14px; font-weight: 700; color: var(--accent2); }

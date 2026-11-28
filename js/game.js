@@ -139,7 +139,13 @@
       this.running = true;
       this.paused = false;
       this.els.pauseOverlay.classList.add('hidden');
+      const readyEl = document.getElementById('game-ready');
+      if (readyEl) {
+        readyEl.textContent = this.config.title + ' · ' + IQAA.UI.arNum(this.song.bpm) + ' BPM';
+        readyEl.classList.remove('hidden');
+      }
       this.runCountdown(() => {
+        if (readyEl) readyEl.classList.add('hidden');
         this.player = IQAA.createPlayer(this.song);
         this.player.start(0, () => this.finish(false));
         this.lastFrame = performance.now();
@@ -201,6 +207,8 @@
       if (this.player) { this.player.stop(); this.player = null; }
       this.els.pauseOverlay.classList.add('hidden');
       this.els.countdown.classList.add('hidden');
+      const readyEl2 = document.getElementById('game-ready');
+      if (readyEl2) readyEl2.classList.add('hidden');
     },
 
     songTime() {
