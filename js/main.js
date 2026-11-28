@@ -5,6 +5,9 @@
     IQAA.UI.init();
     IQAA.Game.init();
     IQAA.Maker.init();
+    /* تلميح الكيبورد: يظهر لو الجهاز فيه كيبورد (مش لمس) أو أول ما المستخدم يضغط زرار */
+    if (!('ontouchstart' in window) || matchMedia('(pointer: fine)').matches) document.body.classList.add('has-kbd');
+    window.addEventListener('keydown', () => document.body.classList.add('has-kbd'), { once: true });
     /* استقبال إيقاع متبعت برابط ?b=IQ1... */
     try {
       const code = new URLSearchParams(location.search).get('b');

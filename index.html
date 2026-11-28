@@ -100,7 +100,7 @@
     </nav>
     <div class="missions" id="missions-box"></div>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.36</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.37</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -131,6 +131,7 @@
   <!-- اللعب -->
   <section id="screen-game" class="screen">
     <canvas id="game-canvas"></canvas>
+    <div id="kbd-hint" class="kbd-hint">🎹 كيبورد: <b>D F J K</b></div>
     <div id="game-hud">
       <div class="hud-top">
         <div class="hud-score">
@@ -298,6 +299,12 @@
     <div class="settings-list">
       <label class="setting-row">مستوى الصوت
         <input type="range" id="set-volume" min="0" max="100" value="80">
+      </label>
+      <label class="setting-row">صوت الموسيقى والطبول
+        <input type="range" id="set-music" min="0" max="100" value="100">
+      </label>
+      <label class="setting-row">صوت المؤثرات
+        <input type="range" id="set-sfx" min="0" max="100" value="100">
       </label>
       <label class="setting-row">تعويض التأخير (مللي ثانية)
         <input type="range" id="set-offset" min="-200" max="200" value="0" step="5">

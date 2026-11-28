@@ -56,6 +56,8 @@
     noiseBuf: null,
     delay: null,
     volume: 0.8,
+    musicVol: 1,
+    sfxVol: 1,
 
     init() {
       if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
@@ -65,6 +67,13 @@
 
       this.master = ctx.createGain();
       this.master.gain.value = this.volume;
+
+      /* قناة الموسيقى وقناة المؤثرات — كل واحدة ليها مستوى لوحدها */
+      try { const st = IQAA.Store.get().settings; this.musicVol = st.musicVol == null ? 1 : st.musicVol; this.sfxVol = st.sfxVol == null ? 1 : st.sfxVol; } catch (e) { /* نكمل بالافتراضي */ }
+      this.musicGain = ctx.createGain(); this.musicGain.gain.value = this.musicVol;
+      this.sfxGain = ctx.createGain(); this.sfxGain.gain.value = this.sfxVol;
+      this.musicGain.connect(this.master);
+      this.sfxGain.connect(this.master);
 
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -18;
@@ -83,7 +92,7 @@
       const fb = ctx.createGain(); fb.gain.value = 0.32;
       const wet = ctx.createGain(); wet.gain.value = 0.22;
       this.delay.connect(fb); fb.connect(this.delay);
-      this.delay.connect(wet); wet.connect(this.master);
+      this.delay.connect(wet); wet.connect(this.musicGain);
 
       /* بافر ضوضاء */
       const len = ctx.sampleRate * 0.5;
@@ -97,6 +106,16 @@
       if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
     },
 
+    setMusicVol(v) {
+      this.musicVol = v;
+      if (this.musicGain) this.musicGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
+    },
+
+    setSfxVol(v) {
+      this.sfxVol = v;
+      if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02);
+    },
+
     now() { return this.ctx ? this.ctx.currentTime : 0; },
 
     /* --- آلات --- */
@@ -108,7 +127,7 @@
       o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
       g.gain.setValueAtTime((vel || 1) * 0.95, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-      o.connect(g); g.connect(this.master);
+      o.connect(g); g.connect(this.musicGain);
       o.start(t); o.stop(t + 0.3);
     },
 
@@ -119,13 +138,13 @@
       const g = ctx.createGain();
       g.gain.setValueAtTime((vel || 1) * 0.5, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      n.connect(bp); bp.connect(g); g.connect(this.master);
+      n.connect(bp); bp.connect(g); g.connect(this.musicGain);
       n.start(t); n.stop(t + 0.2);
       const o = ctx.createOscillator(), g2 = ctx.createGain();
       o.type = 'triangle'; o.frequency.value = 185;
       g2.gain.setValueAtTime((vel || 1) * 0.35, t);
       g2.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      o.connect(g2); g2.connect(this.master);
+      o.connect(g2); g2.connect(this.musicGain);
       o.start(t); o.stop(t + 0.1);
     },
 
@@ -138,7 +157,7 @@
         const tt = t + i * 0.014;
         g.gain.setValueAtTime((vel || 1) * 0.4, tt);
         g.gain.exponentialRampToValueAtTime(0.001, tt + (i === 2 ? 0.22 : 0.05));
-        n.connect(bp); bp.connect(g); g.connect(this.master);
+        n.connect(bp); bp.connect(g); g.connect(this.musicGain);
         n.start(tt); n.stop(tt + 0.25);
       }
     },
@@ -151,7 +170,7 @@
       const dur = open ? 0.16 : 0.035;
       g.gain.setValueAtTime((vel || 0.6) * 0.28, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      n.connect(hp); hp.connect(g); g.connect(this.master);
+      n.connect(hp); hp.connect(g); g.connect(this.musicGain);
       n.start(t); n.stop(t + dur + 0.02);
     },
 
@@ -164,7 +183,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime((vel || 1) * 0.4, t + 0.015);
       g.gain.setTargetAtTime(0.0001, t + dur * 0.7, 0.05);
-      o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(this.master);
+      o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(this.musicGain);
       o.start(t); o2.start(t);
       o.stop(t + dur + 0.3); o2.stop(t + dur + 0.3);
     },
@@ -180,7 +199,7 @@
       g.gain.exponentialRampToValueAtTime((vel || 1) * 0.30, t + 0.02);
       g.gain.setTargetAtTime(0.0001, t + dur * 0.75, 0.06);
       o1.connect(lp); o2.connect(g2); g2.connect(lp);
-      lp.connect(g); g.connect(this.master); g.connect(this.delay);
+      lp.connect(g); g.connect(this.musicGain); g.connect(this.delay);
       o1.start(t); o2.start(t);
       o1.stop(t + dur + 0.4); o2.stop(t + dur + 0.4);
     },
@@ -211,7 +230,7 @@
         g.gain.setValueAtTime(0.14, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
       }
-      o.connect(g); g.connect(this.master);
+      o.connect(g); g.connect(this.sfxGain);
       o.start(t); o.stop(t + 0.25);
     },
 
@@ -224,7 +243,7 @@
         const t = t0 + i * 0.05;
         g.gain.setValueAtTime(0.16, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-        o.connect(g); g.connect(this.master);
+        o.connect(g); g.connect(this.sfxGain);
         o.start(t); o.stop(t + 0.2);
       });
     },
@@ -236,7 +255,7 @@
       o.type = 'square'; o.frequency.value = hi ? 1200 : 800;
       g.gain.setValueAtTime(0.12, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-      o.connect(g); g.connect(this.master);
+      o.connect(g); g.connect(this.sfxGain);
       o.start(t); o.stop(t + 0.1);
     },
 

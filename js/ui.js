@@ -1189,6 +1189,22 @@
         IQAA.Store.updateSettings({ volume: vol.value / 100 });
         IQAA.Audio.setVolume(vol.value / 100);
       });
+      const mus = document.getElementById('set-music');
+      const sfx = document.getElementById('set-sfx');
+      if (mus) {
+        mus.value = Math.round((s.musicVol == null ? 1 : s.musicVol) * 100);
+        mus.addEventListener('input', () => {
+          IQAA.Store.updateSettings({ musicVol: mus.value / 100 });
+          IQAA.Audio.setMusicVol(mus.value / 100);
+        });
+      }
+      if (sfx) {
+        sfx.value = Math.round((s.sfxVol == null ? 1 : s.sfxVol) * 100);
+        sfx.addEventListener('input', () => {
+          IQAA.Store.updateSettings({ sfxVol: sfx.value / 100 });
+          IQAA.Audio.setSfxVol(sfx.value / 100);
+        });
+      }
       off.addEventListener('input', () => {
         IQAA.Store.updateSettings({ offset: +off.value });
         offVal.textContent = this.arNum(+off.value);
