@@ -105,6 +105,14 @@
         const i = this.nextLevelIndex();
         if (i !== null) this.startLevel(i);
       });
+      const hideDoneCb = document.getElementById('lv-hide-done');
+      if (hideDoneCb) {
+        hideDoneCb.checked = !!IQAA.Store.get().settings.hideDone;
+        hideDoneCb.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ hideDone: hideDoneCb.checked });
+          this.renderLevels();
+        });
+      }
       const randBtn = document.getElementById('btn-random-level');
       if (randBtn) {
         randBtn.addEventListener('click', () => {
@@ -131,6 +139,22 @@
       });
       this.bindSettings();
       this.bindInstall();
+      /* كيبورد شاشة النتائج: مسافة = إعادة، إنتر = التالي، Esc = القائمة */
+      window.addEventListener('keydown', (e) => {
+        if (!this.screens.results.classList.contains('active')) return;
+        if (e.repeat) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === ' ') {
+          e.preventDefault();
+          document.getElementById('btn-retry').click();
+        } else if (e.key === 'Enter') {
+          const nb = document.getElementById('btn-next-level');
+          if (!nb.classList.contains('hidden')) { e.preventDefault(); nb.click(); }
+        } else if (e.key === 'Escape') {
+          document.getElementById('btn-results-home').click();
+        }
+      });
     },
 
     show(id) {
@@ -268,10 +292,12 @@
     renderLevels() {
       const grid = document.getElementById('levels-grid');
       const d = IQAA.Store.get();
+      const hideDone = !!d.settings.hideDone;
       grid.innerHTML = '';
       IQAA.LEVELS.forEach((lv, i) => {
         const locked = i >= d.unlocked;
         const best = d.bests[lv.id];
+        if (hideDone && best && best.stars >= 3) return;
         const card = document.createElement('button');
         card.className = 'level-card' + (locked ? ' locked' : '');
         if (!locked) card.style.background = 'linear-gradient(160deg, ' + lv.theme[1] + 'cc, ' + lv.theme[0] + 'e6)';
