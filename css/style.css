@@ -670,3 +670,15 @@ body.has-kbd .kbd-hint { display: block; }
   border-radius: 999px;
   padding: 1px 9px;
 }
+
+/* كارت بيعرض معاينة صوتية */
+.level-card.previewing {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+  animation: pvPulse 1s ease-in-out infinite;
+}
+@keyframes pvPulse {
+  0%, 100% { outline-color: #ffd700; }
+  50% { outline-color: #ffd70055; }
+}
+.level-acc { font-size: 11px; opacity: 0.85; }

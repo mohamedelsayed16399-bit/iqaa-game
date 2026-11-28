@@ -467,6 +467,7 @@
     },
 
     renderLevels() {
+      this.stopPreview();
       const grid = document.getElementById('levels-grid');
       const d = IQAA.Store.get();
       /* شرائح تصفية الصعوبة */
@@ -511,14 +512,54 @@
           '<div class="level-stars">' + stars + '</div>' +
           (best && best.acc >= 99.9 ? '<span class="perfect-badge">💯 دقة كاملة</span>' : '') +
           (best ? '<div class="level-best">أفضل نتيجة: ' + this.arNum(best.score) + ' (' + best.grade + ')</div>' : '') +
+          (best && best.acc != null ? '<div class="level-acc">الدقة: ' + this.arNum(best.acc) + '٪</div>' : '') +
           ((d.playCounts && d.playCounts[lv.id]) ? '<div class="level-plays">لعبتها ' + this.arNum(d.playCounts[lv.id]) + ' ' + (d.playCounts[lv.id] === 1 ? 'مرة' : d.playCounts[lv.id] === 2 ? 'مرتين' : d.playCounts[lv.id] <= 10 ? 'مرات' : 'مرة') + '</div>' : '');
         card.querySelector('.level-name').textContent = lv.name;
+        /* ضغطة مطوّلة = معاينة صوتية */
+        let pressTimer = null;
+        card.addEventListener('pointerdown', () => {
+          pressTimer = setTimeout(() => this.previewLevel(i, card), 550);
+        });
+        const cancelPress = () => clearTimeout(pressTimer);
+        card.addEventListener('pointerup', cancelPress);
+        card.addEventListener('pointerleave', cancelPress);
+        card.addEventListener('pointercancel', cancelPress);
         card.addEventListener('click', () => {
+          if (this._justPreviewed) { this._justPreviewed = false; return; }
           if (locked) { this.toast('عدّي المستوى اللي قبله الأول 🔒'); return; }
           this.startLevel(i);
         });
         grid.appendChild(card);
       });
+    },
+
+    /* معاينة المستوى: ٦ ثواني من أول الأغنية */
+    previewLevel(i, card) {
+      this.stopPreview();
+      clearTimeout(this._jpTimer);
+      this._justPreviewed = true;
+      try {
+        IQAA.Audio.init();
+        const def = IQAA.LEVELS[i];
+        const song = IQAA.generateSong(def);
+        this._pvPlayer = IQAA.createPlayer(song);
+        this._pvPlayer.start(0, () => this.stopPreview());
+        this._pvTimer = setTimeout(() => this.stopPreview(), 6000);
+        this._pvCard = card;
+        card.classList.add('previewing');
+        this.toast('▶ معاينة «' + def.name + '» — دوس أي حتة توقفها', 2500);
+        setTimeout(() => document.addEventListener('pointerdown', this._pvStopListener = () => this.stopPreview(), { capture: true, once: true }), 150);
+      } catch (e) { this._pvPlayer = null; }
+    },
+
+    stopPreview() {
+      /* لو المعاينة اتقفلت من غير ضغطة على كارت، امسح العلامة بعد شوية عشان ما تبلعش ضغطة جاية */
+      clearTimeout(this._jpTimer);
+      this._jpTimer = setTimeout(() => { this._justPreviewed = false; }, 500);
+      if (this._pvPlayer) { try { this._pvPlayer.stop(); } catch (e) { /* خلاص وقف */ } this._pvPlayer = null; }
+      clearTimeout(this._pvTimer);
+      if (this._pvCard) { this._pvCard.classList.remove('previewing'); this._pvCard = null; }
+      if (this._pvStopListener) { document.removeEventListener('pointerdown', this._pvStopListener, { capture: true }); this._pvStopListener = null; }
     },
 
     startLevel(i) {
@@ -766,6 +807,7 @@
     },
 
     launch(config) {
+      this.stopPreview();
       config.hardcore = !!IQAA.Store.get().settings.hardcore;
       if (config.hardcore && config.title && config.title.indexOf('💀') !== 0) config.title = '💀 ' + config.title;
       lastConfig = config;

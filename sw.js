@@ -1,5 +1,5 @@
 /* إيقاع — Service Worker للعمل بدون إنترنت */
-const CACHE = 'iqaa-v51';
+const CACHE = 'iqaa-v52';
 const ASSETS = [
   './',
   './index.html',
