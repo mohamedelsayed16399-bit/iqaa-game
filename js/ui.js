@@ -17,6 +17,7 @@
         btn.addEventListener('click', () => {
           const go = btn.getAttribute('data-go');
           if (go === 'endless') { this.startEndless(); return; }
+          if (go === 'daily') { this.startDaily(); return; }
           if (go === 'levels') this.renderLevels();
           if (go === 'home') this.renderHomeStats();
           this.show(go);
@@ -32,6 +33,7 @@
         if (lastConfig) this.launch(lastConfig);
       });
       document.getElementById('btn-results-home').addEventListener('click', () => this.show('home'));
+      document.getElementById('btn-share').addEventListener('click', () => this.shareResult());
       document.getElementById('btn-next-level').addEventListener('click', () => {
         if (lastConfig && lastConfig.levelIndex >= 0 && lastConfig.levelIndex + 1 < IQAA.LEVELS.length) {
           this.startLevel(lastConfig.levelIndex + 1);
@@ -103,11 +105,31 @@
     startLevel(i) {
       const def = IQAA.LEVELS[i];
       const song = IQAA.generateSong(def);
-      this.launch({ song, title: def.name, levelIndex: i });
+      this.launch({ song, title: def.name, levelIndex: i, theme: def.theme });
     },
 
     startCustomLevel(song, title) {
       this.launch({ song, title, levelIndex: -1 });
+    },
+
+    /* تحدي اليوم: مستوى مولّد من تاريخ النهارده — نفس التحدي لكل الناس */
+    startDaily() {
+      const dstr = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+      const dayNum = +dstr.replace(/-/g, '');
+      const scales = ['hijaz', 'nahawand', 'kurd', 'rast', 'bayati'];
+      const def = {
+        id: 'daily-' + dstr,
+        name: 'تحدي اليوم',
+        bpm: 118 + (dayNum % 5) * 8,
+        scale: scales[dayNum % scales.length],
+        root: [48, 50, 52, 53][dayNum % 4],
+        seed: dayNum * 7919,
+        bars: 30,
+        diff: 3,
+        theme: ['#0d2a1c', '#04150d']
+      };
+      const song = IQAA.generateSong(def);
+      this.launch({ song, title: 'تحدي اليوم · ' + this.arNum(dstr.split('-')[2]) + '/' + this.arNum(dstr.split('-')[1]), levelIndex: -3, dailyId: def.id, theme: def.theme });
     },
 
     startEndless() {
@@ -154,6 +176,16 @@
         newBest = IQAA.Store.setEndlessBest(result.score);
         IQAA.Store.get().totalPlays++;
         IQAA.Store.save();
+      } else if (config.dailyId) {
+        if (!result.failed) {
+          newBest = IQAA.Store.recordBest(config.dailyId, {
+            score: result.score, acc: result.acc, grade: result.grade,
+            stars: result.stars, combo: result.maxCombo
+          });
+        } else {
+          IQAA.Store.get().totalPlays++;
+          IQAA.Store.save();
+        }
       } else {
         IQAA.Store.get().totalPlays++;
         IQAA.Store.save();
@@ -183,11 +215,29 @@
         '<span>مقبولة <b>' + this.arNum(result.counts.ok) + '</b></span>' +
         '<span>فائتة <b>' + this.arNum(result.counts.miss) + '</b></span>';
       document.getElementById('results-newbest').classList.toggle('hidden', !newBest);
+      document.getElementById('results-fullcombo').classList.toggle('hidden', !result.fullCombo);
+      this._lastResult = { result, config };
 
       const nextBtn = document.getElementById('btn-next-level');
         const hasNext = config.levelIndex >= 0 && config.levelIndex + 1 < IQAA.LEVELS.length && !result.failed;
       nextBtn.classList.toggle('hidden', !hasNext);
       this.show('results');
+    },
+
+    shareResult() {
+      if (!this._lastResult) return;
+      const { result } = this._lastResult;
+      const link = location.origin + location.pathname;
+      const text = result.failed
+        ? 'حاولت أعدّي «' + result.title + '» في لعبة إيقاع وجبت ' + this.arNum(result.score) + ' نقطة. تقدر تغلبني؟ ' + link
+        : 'جبت ' + result.grade + ' في «' + result.title + '» بلعبة إيقاع! دقتي ' + this.arNum(result.acc) + '٪ وكومبو ' + this.arNum(result.maxCombo) + ' ونقاطي ' + this.arNum(result.score) + (result.fullCombo ? ' — كومبو كامل بدون غلطة!' : '') + '. جرب تغلبني: ' + link;
+      if (navigator.share) {
+        navigator.share({ text }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => this.toast('اتنسخت — ابعتها لصحابك ✅')).catch(() => this.toast(text, 5000));
+      } else {
+        this.toast(text, 5000);
+      }
     },
 
     bindSettings() {

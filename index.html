@@ -49,6 +49,11 @@
         <span class="menu-title">بلا نهاية</span>
         <span class="menu-sub">إيقاع يزيد سرعته كل شوية</span>
       </button>
+      <button class="menu-card" data-go="daily">
+        <span class="menu-icon">📅</span>
+        <span class="menu-title">تحدي اليوم</span>
+        <span class="menu-sub">مستوى جديد كل يوم — نفسه لكل الناس</span>
+      </button>
       <button class="menu-card" data-go="maker">
         <span class="menu-icon">🥁</span>
         <span class="menu-title">اصنع إيقاعك</span>
@@ -61,7 +66,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">1.0</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">1.1</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -117,8 +122,10 @@
       </div>
       <div id="results-breakdown" class="breakdown"></div>
       <div id="results-newbest" class="newbest hidden">🎉 رقم قياسي جديد!</div>
+      <div id="results-fullcombo" class="newbest hidden">🔥 كومبو كامل من غير ولا غلطة!</div>
       <div class="results-actions">
         <button id="btn-next-level" class="btn btn-primary">المستوى التالي</button>
+        <button id="btn-share" class="btn btn-accent">📤 شارك نتيجتك</button>
         <button id="btn-retry" class="btn btn-ghost">إعادة</button>
         <button id="btn-results-home" class="btn btn-ghost">القائمة</button>
       </div>
@@ -182,6 +189,8 @@
       <div class="help-box">
         <h3>إزاي تلعب؟</h3>
         <p>النغمات بتنزل في ٤ مسارات ناحية خط الضربة. اضغط على المسار لما النغمة توصل للخط بالظبط.</p>
+        <p>النغمة اللي وراها شعاع طويل: دوس عليها وفضّل ضاغط لحد ما الشعاع يخلص عشان تاخد البونص.</p>
+        <p>«تحدي اليوم» بيتولّد من تاريخ النهارده — نفس المستوى ليك ولكل اللي بيلعبوه، ويتجدد كل يوم.</p>
         <p>على الكيبورد: حروف <b>D F J K</b> أو الأسهم. على الموبايل: اضغط على المسار نفسه.</p>
         <p>كل ضغطة مظبوطة بتزوّد الكومبو والنقاط. الغلطات بتقلّل الطاقة — لو خلصت، المستوى يقف.</p>
         <p>في «اصنع إيقاعك» تقدر تركّب إيقاع خاص بيك وتلعبه كمستوى، ويتحفظ على جهازك.</p>

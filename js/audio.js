@@ -28,14 +28,14 @@
 
   /* ---------- تعريف المستويات ---------- */
   const LEVELS = [
-    { id: 'lv1', name: 'أول نبضة',      bpm: 92,  scale: 'nahawand', root: 50, seed: 1101, bars: 24, diff: 1, desc: 'خدها على مهلك' },
-    { id: 'lv2', name: 'خطوة خطوة',     bpm: 102, scale: 'bayati',   root: 52, seed: 2202, bars: 28, diff: 2, desc: 'إيقاع بياتي دافي' },
-    { id: 'lv3', name: 'نبض المدينة',   bpm: 112, scale: 'hijaz',    root: 50, seed: 3303, bars: 32, diff: 2, desc: 'حجاز على الطريقة المصرية' },
-    { id: 'lv4', name: 'إيقاع البلدي',  bpm: 120, scale: 'hijaz',    root: 55, seed: 4404, bars: 32, diff: 3, desc: 'دقات بلدي متزحزحة' },
-    { id: 'lv5', name: 'ليالي الصحراء', bpm: 128, scale: 'kurd',     root: 48, seed: 5505, bars: 36, diff: 3, desc: 'غموض وسرعة' },
-    { id: 'lv6', name: 'موجة النيون',   bpm: 136, scale: 'rast',     root: 53, seed: 6606, bars: 36, diff: 4, desc: 'إلكترو بنكهة عربية' },
-    { id: 'lv7', name: 'العاصفة',       bpm: 148, scale: 'kurd',     root: 50, seed: 7707, bars: 40, diff: 4, desc: 'مش هتاخد نفسك' },
-    { id: 'lv8', name: 'أسطورة الإيقاع', bpm: 160, scale: 'hijaz',   root: 52, seed: 8808, bars: 44, diff: 5, desc: 'للمحترفين بس' }
+    { id: 'lv1', name: 'أول نبضة',      bpm: 92,  scale: 'nahawand', root: 50, seed: 1101, bars: 24, diff: 1, desc: 'خدها على مهلك',          theme: ['#1a0b3a', '#0b0620'] },
+    { id: 'lv2', name: 'خطوة خطوة',     bpm: 102, scale: 'bayati',   root: 52, seed: 2202, bars: 28, diff: 2, desc: 'إيقاع بياتي دافي',       theme: ['#2a0e2e', '#12061c'] },
+    { id: 'lv3', name: 'نبض المدينة',   bpm: 112, scale: 'hijaz',    root: 50, seed: 3303, bars: 32, diff: 2, desc: 'حجاز على الطريقة المصرية', theme: ['#0e2438', '#07101f'] },
+    { id: 'lv4', name: 'إيقاع البلدي',  bpm: 120, scale: 'hijaz',    root: 55, seed: 4404, bars: 32, diff: 3, desc: 'دقات بلدي متزحزحة',       theme: ['#33130a', '#170803'] },
+    { id: 'lv5', name: 'ليالي الصحراء', bpm: 128, scale: 'kurd',     root: 48, seed: 5505, bars: 36, diff: 3, desc: 'غموض وسرعة',              theme: ['#2b1a04', '#120b02'] },
+    { id: 'lv6', name: 'موجة النيون',   bpm: 136, scale: 'rast',     root: 53, seed: 6606, bars: 36, diff: 4, desc: 'إلكترو بنكهة عربية',      theme: ['#062a33', '#03141c'] },
+    { id: 'lv7', name: 'العاصفة',       bpm: 148, scale: 'kurd',     root: 50, seed: 7707, bars: 40, diff: 4, desc: 'مش هتاخد نفسك',           theme: ['#26062b', '#10031a'] },
+    { id: 'lv8', name: 'أسطورة الإيقاع', bpm: 160, scale: 'hijaz',   root: 52, seed: 8808, bars: 44, diff: 5, desc: 'للمحترفين بس',            theme: ['#330616', '#170208'] }
   ];
 
   const DIFF_NAMES = { 1: 'سهل', 2: 'متوسط', 3: 'صعب', 4: 'أصعب', 5: 'أسطوري' };
@@ -379,6 +379,20 @@
       }
     }
     clean.sort((a, b) => a.t - b.t || a.lane - b.lane);
+
+    /* نغمات مطوّلة (هولد) على الضربات القوية في الكورس */
+    if (diff >= 2) {
+      for (const n of clean) {
+        if (n.step % 8 !== 0) continue;
+        if (n.t < chorusStart * stepDur || n.t > chorusEnd * stepDur) continue;
+        if (rnd() > 0.2) continue;
+        const lenSteps = pick(rnd, [4, 6, 8]);
+        const len = lenSteps * stepDur;
+        /* متتداخلش مع نغمة تانية في نفس المسار */
+        const clash = clean.some(m => m !== n && m.lane === n.lane && m.t > n.t - 0.01 && m.t < n.t + len + 0.25);
+        if (!clash) n.len = len;
+      }
+    }
 
     return {
       bpm: def.bpm,

@@ -20,6 +20,8 @@
     particles: [],
     onFinish: null,
     finished: false,
+    activeHolds: [null, null, null, null],
+    pointerLanes: {},
 
     els: {},
 
@@ -57,13 +59,25 @@
         const rect = this.canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const lane = Math.max(0, Math.min(3, Math.floor(x / (rect.width / 4))));
-        this.hitLane(lane);
+        this.pointerLanes[e.pointerId] = lane;
+        this.laneDown(lane);
       });
+      const up = (e) => {
+        const lane = this.pointerLanes[e.pointerId];
+        if (lane === undefined) return;
+        delete this.pointerLanes[e.pointerId];
+        this.laneUp(lane);
+      };
+      this.canvas.addEventListener('pointerup', up);
+      this.canvas.addEventListener('pointercancel', up);
       window.addEventListener('keydown', (e) => {
-        if (!this.running || this.paused || this.finished) return;
-        const map = { d: 0, f: 1, j: 2, k: 3, ArrowLeft: 3, ArrowDown: 2, ArrowUp: 1, ArrowRight: 0, '1': 0, '2': 1, '3': 2, '4': 3 };
-        const lane = map[e.key] !== undefined ? map[e.key] : map[e.key.toLowerCase()];
-        if (lane !== undefined) { e.preventDefault(); this.hitLane(lane); }
+        if (!this.running || this.paused || this.finished || e.repeat) return;
+        const lane = this.keyLane(e);
+        if (lane !== null) { e.preventDefault(); this.laneDown(lane); }
+      });
+      window.addEventListener('keyup', (e) => {
+        const lane = this.keyLane(e);
+        if (lane !== null) this.laneUp(lane);
       });
       document.getElementById('btn-pause').addEventListener('click', () => this.pause());
       document.getElementById('btn-resume').addEventListener('click', () => this.resume());
@@ -77,12 +91,18 @@
       });
     },
 
-    /* config: { song, title, levelIndex, isEndless, approach } */
+    keyLane(e) {
+      const map = { d: 0, f: 1, j: 2, k: 3, ArrowLeft: 3, ArrowDown: 2, ArrowUp: 1, ArrowRight: 0, '1': 0, '2': 1, '3': 2, '4': 3 };
+      const v = map[e.key] !== undefined ? map[e.key] : map[(e.key || '').toLowerCase()];
+      return v === undefined ? null : v;
+    },
+
+    /* config: { song, title, levelIndex, isEndless, approach, theme } */
     start(config, onFinish) {
       this.config = config;
       this.onFinish = onFinish;
       this.song = config.song;
-      this.notes = this.song.notes.map(n => ({ t: n.t, lane: n.lane, judged: false, result: null }));
+      this.notes = this.song.notes.map(n => ({ t: n.t, lane: n.lane, len: n.len || 0, judged: false, result: null, holding: false, holdComplete: false, earlyRelease: false }));
       this.noteIdx = 0;
       this.score = 0; this.combo = 0; this.maxCombo = 0;
       this.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
@@ -90,6 +110,8 @@
       this.finished = false;
       this.particles = [];
       this.laneFlash = [0, 0, 0, 0];
+      this.activeHolds = [null, null, null, null];
+      this.pointerLanes = {};
       this.approach = config.approach || Math.max(1.0, 1.7 - (this.song.bpm - 90) / 100);
       IQAA.Audio.init();
       IQAA.Audio.setVolume(IQAA.Store.get().settings.volume);
@@ -158,7 +180,8 @@
       return this.player ? this.player.songTime() + off : -99;
     },
 
-    hitLane(lane) {
+    laneDown(lane) {
+      if (!this.running || this.paused || this.finished) return;
       const st = this.songTime();
       if (st < -0.5) return;
       this.laneFlash[lane] = 1;
@@ -191,8 +214,24 @@
         if (IQAA.Store.get().settings.flash && navigator.vibrate) navigator.vibrate(kind === 'perfect' ? 12 : 8);
         this.els.comboWrap.classList.add('bump');
         setTimeout(() => this.els.comboWrap.classList.remove('bump'), 110);
+        /* نغمة مطوّلة؟ */
+        if (best.len > 0) {
+          best.holding = true;
+          this.activeHolds[lane] = best;
+        }
         this.updateHUD();
       }
+    },
+
+    laneUp(lane) {
+      const h = this.activeHolds[lane];
+      if (!h) return;
+      const st = this.songTime();
+      if (st < h.t + h.len - 0.12) {
+        h.earlyRelease = true;
+        h.holding = false;
+      }
+      this.activeHolds[lane] = null;
     },
 
     showJudgment(kind) {
@@ -243,6 +282,23 @@
             if (this.energy <= 0) { this.finish(true); return; }
           } else break;
         }
+        /* الهولدات النشطة */
+        for (let lane = 0; lane < 4; lane++) {
+          const h = this.activeHolds[lane];
+          if (!h) continue;
+          if (st >= h.t + h.len - 0.12) {
+            h.holdComplete = true;
+            h.holding = false;
+            this.activeHolds[lane] = null;
+            const bonus = Math.round(h.len * 120);
+            this.score += bonus;
+            this.spawnParticles(lane, 'perfect');
+            IQAA.Audio.sfxHit('perfect');
+            this.updateHUD();
+          } else {
+            this.laneFlash[lane] = Math.max(this.laneFlash[lane], 0.4);
+          }
+        }
         for (let i = 0; i < 4; i++) this.laneFlash[i] = Math.max(0, this.laneFlash[i] - dt * 5);
         /* جزيئات */
         for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -257,17 +313,22 @@
       this.raf = requestAnimationFrame((t2) => this.frame(t2));
     },
 
+    noteY(t, st, hitY) {
+      return hitY * (1 - (t - st) / this.approach);
+    },
+
     render(st) {
       const ctx = this.ctx, W = this.W, H = this.H;
       const laneW = W / 4;
       const hitY = H * 0.82;
       const level = IQAA.Audio.getLevel();
       const flash = IQAA.Store.get().settings.flash;
+      const theme = (this.config && this.config.theme) || ['#0b0620', '#1a0b3a'];
 
       /* خلفية */
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, '#0b0620');
-      g.addColorStop(1, '#1a0b3a');
+      g.addColorStop(0, theme[1]);
+      g.addColorStop(1, theme[0]);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
 
@@ -312,25 +373,55 @@
         const n = this.notes[i];
         const until = n.t - st;
         if (until > this.approach) break;
-        if (n.judged && n.result === 'miss') continue;
-        if (n.judged) continue;
-        const progress = 1 - until / this.approach;
-        const y = hitY * progress;
-        if (y < -30) continue;
+        if (n.result === 'miss') continue;
+        const isActiveHold = n.len > 0 && n.judged && !n.holdComplete && !n.earlyRelease;
+        if (n.judged && !isActiveHold) continue;
+
         const x = laneW * n.lane + laneW / 2;
         const r = Math.min(laneW * 0.19, 22);
-        /* توهج */
-        ctx.shadowColor = LANE_COLORS[n.lane];
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = LANE_COLORS[n.lane];
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        ctx.fill();
+
+        if (n.len > 0) {
+          /* شعاع الهولد */
+          let headY, tailY;
+          if (isActiveHold && n.holding) {
+            headY = hitY;
+          } else {
+            headY = this.noteY(n.t, st, hitY);
+          }
+          tailY = Math.min(H + 30, this.noteY(n.t + n.len, st, hitY));
+          ctx.fillStyle = LANE_COLORS[n.lane] + '55';
+          const bw = r * 0.9;
+          ctx.fillRect(x - bw / 2, headY, bw, Math.max(0, tailY - headY));
+          ctx.strokeStyle = LANE_COLORS[n.lane];
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x - bw / 2, headY, bw, Math.max(0, tailY - headY));
+          /* رأس النغمة */
+          ctx.shadowColor = LANE_COLORS[n.lane];
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(x, isActiveHold ? hitY : headY, r, 0, Math.PI * 2);
+          ctx.fillStyle = LANE_COLORS[n.lane];
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(x, isActiveHold ? hitY : headY, r * 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.fill();
+        } else {
+          const y = this.noteY(n.t, st, hitY);
+          if (y < -30) continue;
+          ctx.shadowColor = LANE_COLORS[n.lane];
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fillStyle = LANE_COLORS[n.lane];
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.fill();
+        }
       }
 
       /* جزيئات */
@@ -373,7 +464,8 @@
       const result = {
         score: this.score, acc, grade, stars,
         maxCombo: this.maxCombo, counts: this.counts,
-        failed, title: this.config.title
+        failed, title: this.config.title,
+        fullCombo: !failed && this.counts.miss === 0 && total > 0
       };
       if (this.onFinish) this.onFinish(result, this.config);
     }
