@@ -47,9 +47,39 @@
         randomBtn: document.getElementById('maker-random')
       };
       this.emptyGrid();
+      this.loadDraft();
       this.buildGrid();
+      this.refreshGrid();
       this.bind();
       this.renderSaved();
+    },
+
+    saveDraft() {
+      try {
+        localStorage.setItem('iqaa-maker-draft', JSON.stringify({
+          steps: this.steps, grid: this.grid,
+          bpm: +this.els.tempo.value, scale: this.els.scale.value
+        }));
+      } catch (e) {}
+    },
+
+    loadDraft() {
+      try {
+        const raw = localStorage.getItem('iqaa-maker-draft');
+        if (!raw) return;
+        const dr = JSON.parse(raw);
+        if (dr && dr.grid && dr.grid.length === ROWS.length) {
+          this.steps = dr.steps === 32 ? 32 : 16;
+          this.grid = dr.grid.map(row => {
+            const arr = new Array(this.steps).fill(false);
+            for (let i = 0; i < Math.min(row.length, this.steps); i++) arr[i] = !!row[i];
+            return arr;
+          });
+          if (dr.bpm) { this.els.tempo.value = dr.bpm; this.els.tempoVal.textContent = IQAA.UI.arNum(dr.bpm); }
+          if (dr.scale && this.els.scale.querySelector('option[value="' + dr.scale + '"]')) this.els.scale.value = dr.scale;
+          this.els.stepsBtn.textContent = IQAA.UI.arNum(this.steps) + ' خطوة';
+        }
+      } catch (e) {}
     },
 
     randomize() {
@@ -67,6 +97,7 @@
         if (Math.random() < 0.10) this.grid[5][st] = true;
       }
       this.refreshGrid();
+      this.saveDraft();
       IQAA.UI.toast('🎲 إيقاع عشوائي جاهز — عدّل عليه أو دوس تاني');
     },
 
@@ -84,6 +115,7 @@
         }
       }
       this.refreshGrid();
+      this.saveDraft();
       IQAA.UI.toast('اتطبّق نمط ' + p.name + ' — عدّل عليه براحتك');
     },
 
@@ -103,6 +135,7 @@
       });
       this.buildGrid();
       this.els.stepsBtn.textContent = IQAA.UI.arNum(n) + ' خطوة';
+      this.saveDraft();
     },
 
     buildGrid() {
@@ -125,6 +158,7 @@
             this.grid[r][s] = !this.grid[r][s];
             c.classList.toggle('on', this.grid[r][s]);
             if (this.grid[r][s]) this.previewRow(r);
+            this.saveDraft();
           });
           rowEl.appendChild(c);
           rowCells.push(c);
@@ -139,11 +173,14 @@
       if (this.els.importBtn) this.els.importBtn.addEventListener('click', () => this.importCode());
       this.els.tempo.addEventListener('input', () => {
         this.els.tempoVal.textContent = IQAA.UI.arNum(+this.els.tempo.value);
+        this.saveDraft();
       });
+      this.els.scale.addEventListener('change', () => this.saveDraft());
       this.els.clear.addEventListener('click', () => {
         this.stop();
         this.emptyGrid();
         this.refreshGrid();
+        this.saveDraft();
       });
       this.els.stepsBtn.addEventListener('click', () => {
         this.setSteps(this.steps === 16 ? 32 : 16);

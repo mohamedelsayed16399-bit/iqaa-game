@@ -551,3 +551,16 @@ body.reduce-motion *::after {
   transition-duration: .01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* شارة الدقة الكاملة على كروت المستويات */
+.perfect-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd70033, #ffec9933);
+  border: 1px solid #ffd70088;
+  color: #ffe27a;
+  font-size: .78rem;
+  font-weight: 700;
+}

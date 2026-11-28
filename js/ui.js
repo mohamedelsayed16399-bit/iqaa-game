@@ -285,6 +285,7 @@
           '<div class="level-meta">' + lv.desc + '</div>' +
           '<span class="diff-pill diff-' + lv.diff + '">' + IQAA.DIFF_NAMES[lv.diff] + '</span>' +
           '<div class="level-stars">' + stars + '</div>' +
+          (best && best.acc >= 99.9 ? '<span class="perfect-badge">💯 دقة كاملة</span>' : '') +
           (best ? '<div class="level-best">أفضل نتيجة: ' + this.arNum(best.score) + ' (' + best.grade + ')</div>' : '');
         card.querySelector('.level-name').textContent = lv.name;
         card.addEventListener('click', () => {
