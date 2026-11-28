@@ -106,6 +106,7 @@
       this.noteIdx = 0;
       this.score = 0; this.combo = 0; this.maxCombo = 0;
       this.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
+      this.biasSum = 0; this.biasN = 0;
       this.energy = 100;
       this.finished = false;
       this.particles = [];
@@ -219,6 +220,8 @@
         else if (bestDt <= WINDOWS.good) kind = 'good';
         else kind = 'ok';
         best.result = kind;
+        /* موجب = ضغط بدري، سالب = متأخر */
+        this.biasSum += (best.t - st); this.biasN++;
         this.counts[kind]++;
         this.combo++;
         if (this.combo > this.maxCombo) this.maxCombo = this.combo;
@@ -293,12 +296,12 @@
         const st = this.songTime();
         /* عدّاد السرعة في بلا نهاية */
         if (this.chunkMarks) {
-          let b = this.chunkMarks[0].bpm;
-          for (const m of this.chunkMarks) { if (st >= m.start) b = m.bpm; else break; }
-          if (b !== this.curBpm) {
-            const jumped = this.curBpm !== 0;
-            this.curBpm = b;
-            document.getElementById('hud-bpm').textContent = '⚡ ' + IQAA.UI.arNum(b) + ' BPM';
+          let b = this.chunkMarks[0].bpm, wave = 1;
+          for (let mi = 0; mi < this.chunkMarks.length; mi++) { if (st >= this.chunkMarks[mi].start) { b = this.chunkMarks[mi].bpm; wave = mi + 1; } else break; }
+          if (b !== this.curBpm || wave !== this.curWave) {
+            const jumped = this.curBpm !== 0 && b !== this.curBpm;
+            this.curBpm = b; this.curWave = wave;
+            document.getElementById('hud-bpm').textContent = '⚡ ' + IQAA.UI.arNum(b) + ' BPM · الموجة ' + IQAA.UI.arNum(wave) + '/' + IQAA.UI.arNum(this.chunkMarks.length);
             if (jumped) {
               const el = this.els.judgment;
               el.textContent = '⚡ السرعة زادت!';
@@ -511,6 +514,7 @@
       }
       const result = {
         score: this.score, acc, grade, stars,
+        avgBiasMs: this.biasN ? Math.round(this.biasSum / this.biasN * 1000) : 0,
         maxCombo: this.maxCombo, counts: this.counts,
         failed, title: this.config.title,
         fullCombo: !failed && this.counts.miss === 0 && total > 0,

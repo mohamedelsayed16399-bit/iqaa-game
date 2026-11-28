@@ -369,6 +369,24 @@
         bestVal = IQAA.Store.get().endlessBest;
       }
       document.getElementById('res-best').textContent = this.arNum(bestVal);
+      /* ملحوظة التوقيت: بدري ولا متأخر؟ */
+      let biasEl = document.getElementById('results-bias');
+      if (!biasEl) {
+        biasEl = document.createElement('div');
+        biasEl.id = 'results-bias';
+        biasEl.className = 'results-bias hidden';
+        const bdAnchor = document.getElementById('results-breakdown');
+        bdAnchor.parentNode.insertBefore(biasEl, bdAnchor.nextSibling);
+      }
+      const biasMs = result.avgBiasMs || 0;
+      if (Math.abs(biasMs) >= 25 && !result.failed) {
+        const dir = biasMs > 0 ? 'بتدوس بدري' : 'بتدوس متأخر';
+        const tip = biasMs > 0 ? 'قلّل تعويض التأخير من الإعدادات' : 'زوّد تعويض التأخير من الإعدادات';
+        biasEl.textContent = '⏱ أغلب ضغطاتك ' + dir + ' بحوالي ' + this.arNum(Math.abs(biasMs)) + ' مللي ثانية — ' + tip + '.';
+        biasEl.classList.remove('hidden');
+      } else {
+        biasEl.classList.add('hidden');
+      }
       const bd = document.getElementById('results-breakdown');
       const tot = Math.max(1, result.counts.perfect + result.counts.good + result.counts.ok + result.counts.miss);
       const bar = (v, cls) => '<div class="bd-bar"><div class="bd-fill ' + cls + '" style="width:' + Math.round(v / tot * 100) + '%"></div></div>';
