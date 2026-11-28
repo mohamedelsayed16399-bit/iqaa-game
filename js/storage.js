@@ -112,6 +112,23 @@
       if ((o.combo || 0) > (d.bestComboEver || 0)) d.bestComboEver = o.combo;
       save();
     },
+    /* عداد مرات لعب كل مستوى */
+    addPlayCount(levelId) {
+      const d = load();
+      d.playCounts = d.playCounts || {};
+      d.playCounts[levelId] = (d.playCounts[levelId] || 0) + 1;
+      save();
+    },
+    /* أعلى ٥ نتايج بلا نهاية */
+    addEndlessTop(score, wave) {
+      const d = load();
+      d.endlessTop = d.endlessTop || [];
+      d.endlessTop.push({ score, wave: wave || 0, t: Date.now() });
+      d.endlessTop.sort((a, b) => b.score - a.score);
+      d.endlessTop = d.endlessTop.slice(0, 5);
+      save();
+      return d.endlessTop.findIndex(e => e.score === score && e.t) ;
+    },
     /* سجل آخر الجيمات (٨ كحد أقصى) */
     addRecent(entry) {
       const d = load();

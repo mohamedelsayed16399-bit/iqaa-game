@@ -344,6 +344,24 @@
         }
         if (!any) laneBox.innerHTML = '<p class="hint-small">العب شوية الأول عشان تظهر دقتك في كل مسار.</p>';
       }
+      /* أعلى نتايج بلا نهاية */
+      const etBox = document.getElementById('endless-top');
+      if (etBox) {
+        const et = d.endlessTop || [];
+        if (!et.length) {
+          etBox.innerHTML = '<p class="hint-small">لسه مجربتش بلا نهاية — جرّب تشوف هتوصل لفين!</p>';
+        } else {
+          etBox.innerHTML = '';
+          et.forEach((e, i) => {
+            const row = document.createElement('div');
+            row.className = 'endless-top-row';
+            row.innerHTML = '<span class="et-rank">' + this.arNum(i + 1) + '</span>' +
+              '<span class="et-score">' + this.arNum(e.score) + ' نقطة</span>' +
+              (e.wave ? '<span class="et-wave">موجة ' + this.arNum(e.wave) + '</span>' : '');
+            etBox.appendChild(row);
+          });
+        }
+      }
       /* سجل آخر الجيمات */
       const recBox = document.getElementById('recent-plays');
       if (recBox) {
@@ -400,7 +418,8 @@
           '<span class="diff-pill diff-' + lv.diff + '">' + IQAA.DIFF_NAMES[lv.diff] + '</span>' +
           '<div class="level-stars">' + stars + '</div>' +
           (best && best.acc >= 99.9 ? '<span class="perfect-badge">💯 دقة كاملة</span>' : '') +
-          (best ? '<div class="level-best">أفضل نتيجة: ' + this.arNum(best.score) + ' (' + best.grade + ')</div>' : '');
+          (best ? '<div class="level-best">أفضل نتيجة: ' + this.arNum(best.score) + ' (' + best.grade + ')</div>' : '') +
+          ((d.playCounts && d.playCounts[lv.id]) ? '<div class="level-plays">لعبتها ' + this.arNum(d.playCounts[lv.id]) + ' ' + (d.playCounts[lv.id] === 1 ? 'مرة' : d.playCounts[lv.id] === 2 ? 'مرتين' : d.playCounts[lv.id] <= 10 ? 'مرات' : 'مرة') + '</div>' : '');
         card.querySelector('.level-name').textContent = lv.name;
         card.addEventListener('click', () => {
           if (locked) { this.toast('عدّي المستوى اللي قبله الأول 🔒'); return; }
@@ -592,6 +611,7 @@
       });
       if (config.levelIndex >= 0) {
         const lvId = IQAA.LEVELS[config.levelIndex].id;
+        IQAA.Store.addPlayCount(lvId);
         if (!result.failed && !config.practice) {
           const prev = IQAA.Store.best(lvId);
           prevBestScore = prev ? prev.score : 0;
@@ -608,6 +628,7 @@
         prevBestScore = IQAA.Store.get().endlessBest || 0;
         newBest = IQAA.Store.setEndlessBest(result.score);
         if (result.wave) newWave = IQAA.Store.setEndlessWave(result.wave);
+        IQAA.Store.addEndlessTop(result.score, result.wave);
         IQAA.Store.get().totalPlays++;
         IQAA.Store.save();
       } else if (config.weeklyId) {

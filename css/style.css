@@ -615,3 +615,11 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
 .recent-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent-score { color: #ffd98a; }
 .recent-when { color: #ffffff77; font-size: .75rem; min-width: 74px; text-align: left; }
+
+/* عداد اللعب + أعلى نتايج بلا نهاية */
+.level-plays { font-size: .72rem; color: #ffffff88; margin-top: 3px; }
+.endless-top-row { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid #ffffff10; font-size: .88rem; }
+.endless-top-row:last-child { border-bottom: none; }
+.et-rank { min-width: 22px; height: 22px; border-radius: 50%; background: #ffd70022; color: #ffd700; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; font-size: .78rem; }
+.et-score { flex: 1; color: #ffd98a; font-weight: 700; }
+.et-wave { color: #8ab8ff; font-size: .8rem; }
