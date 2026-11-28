@@ -5,11 +5,43 @@
   let deferredInstall = null;
   let lastConfig = null;
 
+  /* ---------- الإنجازات ---------- */
+  const ACHIEVEMENTS = [
+    { id: 'first-play',  icon: '🎮', name: 'أول خطوة',       desc: 'العب أول مستوى' },
+    { id: 'first-s',     icon: '👑', name: 'ملك الدقة',      desc: 'خد درجة S في أي مستوى' },
+    { id: 'full-combo',  icon: '🔥', name: 'بلا غلطة',       desc: 'أنهِ مستوى بكومبو كامل' },
+    { id: 'combo-50',    icon: '⚡', name: 'نص مية',         desc: 'وصّل لكومبو ٥٠' },
+    { id: 'combo-100',   icon: '💥', name: 'كومبو أسطوري',   desc: 'وصّل لكومبو ١٠٠' },
+    { id: 'stars-15',    icon: '⭐', name: 'جامع النجوم',    desc: 'اجمع ١٥ نجمة' },
+    { id: 'maker-first', icon: '🥁', name: 'صانع الإيقاع',   desc: 'احفظ أول إيقاع من صنعك' },
+    { id: 'daily-first', icon: '📅', name: 'مواظب',          desc: 'العب تحدي اليوم' },
+    { id: 'endless-10k', icon: '♾️', name: 'ماراثون',        desc: 'عدّي ١٠ آلاف نقطة في بلا نهاية' },
+    { id: 'hold-10',     icon: '🤝', name: 'إيد ثابتة',      desc: 'أكمل ١٠ نغمات مطوّلة' }
+  ];
+
+  function checkAchievements(result, config, newUnlocks) {
+    const d = IQAA.Store.get();
+    const tryUnlock = (id) => { if (IQAA.Store.unlockAch(id)) newUnlocks.push(id); };
+    if (d.totalPlays >= 1) tryUnlock('first-play');
+    if (result) {
+      if (!result.failed && result.grade === 'S') tryUnlock('first-s');
+      if (result.fullCombo) tryUnlock('full-combo');
+      if (result.maxCombo >= 50) tryUnlock('combo-50');
+      if (result.maxCombo >= 100) tryUnlock('combo-100');
+      if (config && config.dailyId) tryUnlock('daily-first');
+      if (config && config.levelIndex === -2 && result.score >= 10000) tryUnlock('endless-10k');
+    }
+    const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
+    if (stars >= 15) tryUnlock('stars-15');
+    if (d.beats.length >= 1) tryUnlock('maker-first');
+    if ((d.holdCount || 0) >= 10) tryUnlock('hold-10');
+  }
+
   const UI = {
     screens: {},
 
     init() {
-      ['splash', 'home', 'levels', 'game', 'results', 'maker', 'settings'].forEach(id => {
+      ['splash', 'home', 'levels', 'game', 'results', 'maker', 'settings', 'achievements'].forEach(id => {
         this.screens[id] = document.getElementById('screen-' + id);
       });
       /* أزرار التنقل */
@@ -18,6 +50,7 @@
           const go = btn.getAttribute('data-go');
           if (go === 'endless') { this.startEndless(); return; }
           if (go === 'daily') { this.startDaily(); return; }
+          if (go === 'achievements') { this.renderAchievements(); }
           if (go === 'levels') this.renderLevels();
           if (go === 'home') this.renderHomeStats();
           this.show(go);
@@ -61,6 +94,25 @@
       t.classList.remove('hidden');
       clearTimeout(this._toastTimer);
       this._toastTimer = setTimeout(() => t.classList.add('hidden'), ms || 2200);
+    },
+
+    renderAchievements() {
+      const d = IQAA.Store.get();
+      const grid = document.getElementById('ach-grid');
+      grid.innerHTML = '';
+      let done = 0;
+      for (const a of ACHIEVEMENTS) {
+        const has = !!d.ach[a.id];
+        if (has) done++;
+        const el = document.createElement('div');
+        el.className = 'ach-card' + (has ? ' unlocked' : '');
+        el.innerHTML = '<span class="ach-icon">' + (has ? a.icon : '🔒') + '</span>' +
+          '<div class="ach-text"><div class="ach-name"></div><div class="ach-desc"></div></div>';
+        el.querySelector('.ach-name').textContent = a.name;
+        el.querySelector('.ach-desc').textContent = a.desc;
+        grid.appendChild(el);
+      }
+      document.getElementById('ach-count').textContent = this.arNum(done) + ' / ' + this.arNum(ACHIEVEMENTS.length);
     },
 
     renderHomeStats() {
@@ -160,6 +212,7 @@
     showResults(result, config) {
       const d = IQAA.Store.get();
       let newBest = false;
+      if (result.holdsCompleted) IQAA.Store.addHolds(result.holdsCompleted);
       if (config.levelIndex >= 0) {
         const lvId = IQAA.LEVELS[config.levelIndex].id;
         if (!result.failed) {
@@ -217,6 +270,17 @@
       document.getElementById('results-newbest').classList.toggle('hidden', !newBest);
       document.getElementById('results-fullcombo').classList.toggle('hidden', !result.fullCombo);
       this._lastResult = { result, config };
+
+      /* إنجازات جديدة؟ */
+      const newUnlocks = [];
+      checkAchievements(result, config, newUnlocks);
+      if (newUnlocks.length) {
+        const names = newUnlocks.map(id => {
+          const a = ACHIEVEMENTS.find(x => x.id === id);
+          return a ? a.icon + ' ' + a.name : id;
+        });
+        setTimeout(() => this.toast('🏆 إنجاز جديد: ' + names.join('، '), 3500), 700);
+      }
 
       const nextBtn = document.getElementById('btn-next-level');
         const hasNext = config.levelIndex >= 0 && config.levelIndex + 1 < IQAA.LEVELS.length && !result.failed;

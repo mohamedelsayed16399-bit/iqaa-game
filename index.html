@@ -59,6 +59,11 @@
         <span class="menu-title">اصنع إيقاعك</span>
         <span class="menu-sub">ركّب إيقاعك بنفسك والعبه</span>
       </button>
+      <button class="menu-card" data-go="achievements">
+        <span class="menu-icon">🏆</span>
+        <span class="menu-title">الإنجازات</span>
+        <span class="menu-sub">افتح أوسمة كل ما تتقدم</span>
+      </button>
       <button class="menu-card" data-go="settings">
         <span class="menu-icon">⚙️</span>
         <span class="menu-title">الإعدادات</span>
@@ -66,7 +71,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">1.1</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">1.2</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -163,6 +168,17 @@
     </div>
     <h3 class="maker-saved-title">إيقاعاتك المحفوظة</h3>
     <div id="maker-saved" class="maker-saved"></div>
+  </section>
+
+  <!-- الإنجازات -->
+  <section id="screen-achievements" class="screen">
+    <header class="bar">
+      <button class="btn btn-back" data-go="home">→ رجوع</button>
+      <h2>الإنجازات</h2>
+      <span class="bar-spacer"></span>
+      <span id="ach-count" class="ach-count">٠ / ٠</span>
+    </header>
+    <div id="ach-grid" class="ach-grid"></div>
   </section>
 
   <!-- الإعدادات -->

@@ -9,7 +9,9 @@
     settings: { volume: 0.8, offset: 0, flash: true },
     beats: [],        /* إيقاعات المستخدم */
     endlessBest: 0,
-    totalPlays: 0
+    totalPlays: 0,
+    ach: {},          /* الإنجازات المفتوحة */
+    holdCount: 0      /* عدد النغمات المطولة المكتملة */
   };
 
   let data = null;
@@ -70,6 +72,19 @@
     resetAll() {
       data = Object.assign({}, defaults);
       save();
+    },
+    unlockAch(id) {
+      const d = load();
+      if (d.ach[id]) return false;
+      d.ach[id] = Date.now();
+      save();
+      return true;
+    },
+    addHolds(n) {
+      const d = load();
+      d.holdCount = (d.holdCount || 0) + n;
+      save();
+      return d.holdCount;
     }
   };
 })();

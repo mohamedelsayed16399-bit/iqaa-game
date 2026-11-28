@@ -465,7 +465,8 @@
         score: this.score, acc, grade, stars,
         maxCombo: this.maxCombo, counts: this.counts,
         failed, title: this.config.title,
-        fullCombo: !failed && this.counts.miss === 0 && total > 0
+        fullCombo: !failed && this.counts.miss === 0 && total > 0,
+        holdsCompleted: this.notes.filter(n => n.holdComplete).length
       };
       if (this.onFinish) this.onFinish(result, this.config);
     }
