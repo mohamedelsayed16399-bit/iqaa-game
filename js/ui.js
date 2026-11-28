@@ -117,6 +117,7 @@
           if (go === 'endless') { this.startEndless(); return; }
           if (go === 'daily') { this.startDaily(); return; }
           if (go === 'weekly') { this.startWeekly(); return; }
+          if (go === 'marathon') { this.startMarathon(); return; }
           if (go === 'achievements') { this.renderAchievements(); }
           if (go === 'profile') { this.renderProfile(); }
           if (go === 'levels') this.renderLevels();
@@ -269,6 +270,7 @@
         '⭐ ' + this.arNum(stars) + ' نجمة · 🎮 ' + this.arNum(d.totalPlays) + ' لعبة' +
         (d.dailyStreak > 1 ? '<br>🔥 سلسلة التحدي: ' + this.arNum(d.dailyStreak) + ' أيام' : '') +
         (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '') +
+        (d.bests && d.bests.marathon ? '<br>🏃 ماراثون: ' + this.arNum(d.bests.marathon.score) : '') +
         (d.lastPlayedAt ? '<br>🕒 آخر لعبة: ' + this.relTime(d.lastPlayedAt) : '');
       /* سطر تحدي الأسبوع */
       const wsub = document.getElementById('weekly-sub');
@@ -277,6 +279,13 @@
         wsub.textContent = wb
           ? '✓ نتيجتك الأسبوع ده: ' + this.arNum(wb.score) + ' (' + wb.grade + ')'
           : 'أصعب وأطول — بيتجدد كل أسبوع';
+      }
+      const msub = document.getElementById('marathon-sub');
+      if (msub) {
+        const mb = d.bests && d.bests.marathon;
+        msub.textContent = mb
+          ? '✓ أحسن نتيجة: ' + this.arNum(mb.score) + ' (' + mb.grade + ')'
+          : '١٢ مقطوعة بسرعة بتزيد — جلسة طويلة';
       }
       this.renderMissions();
       this.renderWeekMissions();
@@ -710,6 +719,30 @@
       this.launch({ song, title: 'تحدي الأسبوع 🗓️', levelIndex: -4, weeklyId: def.id, theme: def.theme, targetScore: best ? best.score : 0, scale: def.scale });
     },
 
+    /* الماراثون: ١٢ مقطوعة مترابطة، السرعة بتزيد كل مقطوعتين، وله نهاية */
+    startMarathon() {
+      const events = [], notes = [];
+      let offset = 0, bpm = 100;
+      for (let c = 0; c < 12; c++) {
+        if (c > 0 && c % 2 === 0) bpm = Math.min(160, bpm + 10);
+        const chunk = IQAA.generateEndlessChunk(c, bpm);
+        for (const ev of chunk.song.events) events.push({ ...ev, t: ev.t + offset });
+        for (const n of chunk.song.notes) notes.push({ ...n, t: n.t + offset });
+        offset += chunk.song.duration;
+      }
+      const song = { bpm: 120, duration: offset, events, notes };
+      const best = IQAA.Store.best('marathon');
+      this.launch({
+        song, title: 'ماراثون 🏃', levelIndex: -5,
+        targetScore: best ? best.score : 0,
+        milestones: [
+          { f: 0.25, t: 'ربع الطريق — شد حيلك! 💪' },
+          { f: 0.5,  t: 'نص الماراثون! 🔥' },
+          { f: 0.75, t: 'الربع الأخير — فاضل شوية! ⚡' }
+        ]
+      });
+    },
+
     startEndless() {
       const song = this.buildEndlessSong();
       this.launch({ song, title: 'بلا نهاية', levelIndex: -2, endlessBest: IQAA.Store.get().endlessBest || 0 });
@@ -784,6 +817,16 @@
         IQAA.Store.addEndlessTop(result.score, result.wave);
         IQAA.Store.get().totalPlays++;
         IQAA.Store.save();
+      } else if (config.levelIndex === -5) {
+        if (!result.failed) {
+          newBest = IQAA.Store.recordBest('marathon', {
+            score: result.score, acc: result.acc, grade: result.grade,
+            stars: result.stars, combo: result.maxCombo
+          });
+        } else {
+          IQAA.Store.get().totalPlays++;
+          IQAA.Store.save();
+        }
       } else if (config.weeklyId) {
         if (!result.failed) {
           newBest = IQAA.Store.recordBest(config.weeklyId, {
@@ -824,6 +867,9 @@
         bestVal = b ? b.score : result.score;
       } else if (config.levelIndex === -2) {
         bestVal = IQAA.Store.get().endlessBest;
+      } else if (config.levelIndex === -5) {
+        const mb = IQAA.Store.best('marathon');
+        bestVal = mb ? mb.score : result.score;
       }
       document.getElementById('res-best').textContent = this.arNum(bestVal);
       /* ملحوظة التوقيت: بدري ولا متأخر؟ */

@@ -116,6 +116,7 @@
       this.song = config.song;
       this.notes = this.song.notes.map(n => ({ t: n.t, lane: n.lane, len: n.len || 0, judged: false, result: null, holding: false, holdComplete: false, earlyRelease: false }));
       this.noteIdx = 0;
+      this.msIdx = 0;
       this.score = 0; this.combo = 0; this.maxCombo = 0;
       this.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
       this.hitOffsets = [];
@@ -341,6 +342,19 @@
         if (this.progFill && this.song.duration) {
           const pct = Math.max(0, Math.min(100, st / this.song.duration * 100));
           this.progFill.style.width = pct.toFixed(1) + '%';
+        }
+        /* محطات الماراثون */
+        if (this.config.milestones && this.song.duration) {
+          const frac = st / this.song.duration;
+          const mst = this.config.milestones[this.msIdx || 0];
+          if (mst && frac >= mst.f) {
+            this.msIdx = (this.msIdx || 0) + 1;
+            const el = this.els.judgment;
+            el.textContent = mst.t;
+            el.className = 'judgment j-milestone';
+            void el.offsetWidth;
+            el.classList.add('show');
+          }
         }
         /* عدّاد السرعة في بلا نهاية */
         if (this.chunkMarks) {
