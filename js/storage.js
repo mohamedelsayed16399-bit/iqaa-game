@@ -157,6 +157,8 @@
       const ms = this.missionState();
       if (ms.done.includes(k)) return false;
       ms.done.push(k);
+      const d = load();
+      d.missionsTotal = (d.missionsTotal || 0) + 1;
       save();
       return true;
     },

@@ -118,6 +118,7 @@
       this.noteIdx = 0;
       this.score = 0; this.combo = 0; this.maxCombo = 0;
       this.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
+      this.hitOffsets = [];
       this.laneHits = [0, 0, 0, 0];
       this.laneMiss = [0, 0, 0, 0];
       this.biasSum = 0; this.biasN = 0;
@@ -256,6 +257,7 @@
         best.result = kind;
         /* موجب = ضغط بدري، سالب = متأخر */
         this.biasSum += (best.t - st); this.biasN++;
+        if (this.hitOffsets.length < 2000) this.hitOffsets.push(best.t - st);
         this.counts[kind]++;
         this.laneHits[lane]++;
         this.combo++;
@@ -591,6 +593,7 @@
       const result = {
         score: this.score, acc, grade, stars,
         avgBiasMs: this.biasN ? Math.round(this.biasSum / this.biasN * 1000) : 0,
+        offsets: this.hitOffsets.slice(),
         maxCombo: this.maxCombo, counts: this.counts,
         failed, title: this.config.title,
         fullCombo: !failed && this.counts.miss === 0 && total > 0,

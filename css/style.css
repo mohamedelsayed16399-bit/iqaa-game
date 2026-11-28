@@ -623,3 +623,6 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
 .et-rank { min-width: 22px; height: 22px; border-radius: 50%; background: #ffd70022; color: #ffd700; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; font-size: .78rem; }
 .et-score { flex: 1; color: #ffd98a; font-weight: 700; }
 .et-wave { color: #8ab8ff; font-size: .8rem; }
+
+/* رسم توزيع التوقيت في النتايج */
+.results-histo { display: block; margin: 10px auto 0; width: 100%; max-width: 320px; background: #ffffff08; border-radius: 10px; }

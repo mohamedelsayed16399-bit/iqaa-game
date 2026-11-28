@@ -17,9 +17,14 @@
     { id: 'daily-first', icon: '📅', name: 'مواظب',          desc: 'العب تحدي اليوم' },
     { id: 'endless-10k', icon: '♾️', name: 'ماراثون',        desc: 'عدّي ١٠ آلاف نقطة في بلا نهاية' },
     { id: 'hold-10',     icon: '🤝', name: 'إيد ثابتة',      desc: 'أكمل ١٠ نغمات مطوّلة' },
-    { id: 'beat-summit', icon: '🏔️', name: 'قاهر القمة',     desc: 'عدّي مستوى «القمة» الأخير' },
+    { id: 'beat-summit', icon: '🏔️', name: 'قاهر القمة',     desc: 'عدّي المستوى الأخير «الخلود»' },
     { id: 'streak-3',    icon: '🗓️', name: 'مواعيد ثابتة',   desc: 'العب تحدي اليوم ٣ أيام ورا بعض' },
-    { id: 'plays-25',    icon: '🎹', name: 'مدمن إيقاع',     desc: 'العب ٢٥ لعبة' }
+    { id: 'plays-25',    icon: '🎹', name: 'مدمن إيقاع',     desc: 'العب ٢٥ لعبة' },
+    { id: 'plays-50',    icon: '🎼', name: 'قلب إيقاع',      desc: 'العب ٥٠ لعبة' },
+    { id: 'combo-200',   icon: '💫', name: 'عاصفة الكومبو',  desc: 'وصّل لكومبو ٢٠٠' },
+    { id: 'stars-30',    icon: '🌟', name: 'سماء النجوم',    desc: 'اجمع ٣٠ نجمة' },
+    { id: 'weekly-first', icon: '🗓️', name: 'تحدّي الكبار',  desc: 'كمّل تحدي الأسبوع' },
+    { id: 'missions-10', icon: '🎯', name: 'منفّذ المهام',   desc: 'كمّل ١٠ مهام يومية' }
   ];
 
   function checkAchievements(result, config, newUnlocks) {
@@ -41,6 +46,11 @@
     if ((d.holdCount || 0) >= 10) tryUnlock('hold-10');
     if ((d.dailyStreak || 0) >= 3) tryUnlock('streak-3');
     if (d.totalPlays >= 25) tryUnlock('plays-25');
+    if (d.totalPlays >= 50) tryUnlock('plays-50');
+    if (stars >= 30) tryUnlock('stars-30');
+    if ((d.missionsTotal || 0) >= 10) tryUnlock('missions-10');
+    if (result && !isPractice && result.maxCombo >= 200) tryUnlock('combo-200');
+    if (result && !isPractice && !result.failed && config && config.weeklyId) tryUnlock('weekly-first');
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
   }
 
@@ -52,6 +62,10 @@
       case 'stars-15':    return [stars, 15];
       case 'hold-10':     return [d.holdCount || 0, 10];
       case 'plays-25':    return [d.totalPlays || 0, 25];
+      case 'plays-50':    return [d.totalPlays || 0, 50];
+      case 'combo-200':   return [d.bestComboEver || 0, 200];
+      case 'stars-30':    return [stars, 30];
+      case 'missions-10': return [d.missionsTotal || 0, 10];
       case 'streak-3':    return [d.dailyStreak || 0, 3];
       case 'endless-10k': return [d.endlessBest || 0, 10000];
       default: return null;
@@ -681,6 +695,45 @@
         biasEl.className = 'results-bias hidden';
         const bdAnchor = document.getElementById('results-breakdown');
         bdAnchor.parentNode.insertBefore(biasEl, bdAnchor.nextSibling);
+      }
+      /* رسم توزيع التوقيت (مبكر/متأخر) */
+      let histoCv = document.getElementById('results-histo');
+      if (!histoCv) {
+        histoCv = document.createElement('canvas');
+        histoCv.id = 'results-histo';
+        histoCv.width = 320; histoCv.height = 86;
+        histoCv.className = 'results-histo hidden';
+        biasEl.parentNode.insertBefore(histoCv, biasEl.nextSibling);
+      }
+      if (result.offsets && result.offsets.length >= 10 && !result.failed) {
+        const BUCKETS = [-0.15, -0.1, -0.05, -0.02, 0.02, 0.05, 0.1, 0.15];
+        const counts = new Array(BUCKETS.length + 1).fill(0);
+        for (const o of result.offsets) {
+          let bi = BUCKETS.length;
+          for (let b = 0; b < BUCKETS.length; b++) if (o < BUCKETS[b]) { bi = b; break; }
+          counts[bi]++;
+        }
+        const ctx = histoCv.getContext('2d');
+        ctx.clearRect(0, 0, 320, 86);
+        const max = Math.max(...counts);
+        const bw = 320 / counts.length;
+        for (let b = 0; b < counts.length; b++) {
+          const hgt = Math.max(2, Math.round(counts[b] / max * 56));
+          const isCenter = b === 3 || b === 4;
+          ctx.fillStyle = isCenter ? '#7ddf8a' : '#ff2d78aa';
+          ctx.fillRect(b * bw + 2, 62 - hgt, bw - 4, hgt);
+        }
+        ctx.fillStyle = '#ffffffaa';
+        ctx.font = '12px Cairo, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('متأخر ←', 318, 80);
+        ctx.textAlign = 'left';
+        ctx.fillText('→ بدري', 2, 80);
+        ctx.textAlign = 'center';
+        ctx.fillText('توزيع توقيت ضغطاتك', 160, 80);
+        histoCv.classList.remove('hidden');
+      } else {
+        histoCv.classList.add('hidden');
       }
       const biasMs = result.avgBiasMs || 0;
       if (Math.abs(biasMs) >= 25 && !result.failed) {
