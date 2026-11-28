@@ -60,6 +60,11 @@
       if (score > d.endlessBest) { d.endlessBest = score; save(); return true; }
       return false;
     },
+    setEndlessWave(wave) {
+      const d = load();
+      if (wave > (d.endlessWave || 0)) { d.endlessWave = wave; save(); return true; }
+      return false;
+    },
     updateSettings(patch) {
       const d = load();
       Object.assign(d.settings, patch);

@@ -187,6 +187,7 @@
         ['⭐', 'نجوم', this.arNum(stars) + ' / ' + this.arNum(IQAA.LEVELS.length * 3)],
         ['🤝', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
         ['♾️', 'بلا نهاية', this.arNum(d.endlessBest || 0)],
+        ['🌊', 'أبعد موجة', this.arNum(d.endlessWave || 0)],
         ['🗓️', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام']
       ];
       const grid = document.getElementById('prof-grid');
@@ -315,6 +316,7 @@
       const d = IQAA.Store.get();
       let newBest = false;
       let prevBestScore = 0;
+      let newWave = false;
       if (result.holdsCompleted) IQAA.Store.addHolds(result.holdsCompleted);
       const c = result.counts || {};
       IQAA.Store.addPlayStats({
@@ -339,6 +341,7 @@
       } else if (config.levelIndex === -2) {
         prevBestScore = IQAA.Store.get().endlessBest || 0;
         newBest = IQAA.Store.setEndlessBest(result.score);
+        if (result.wave) newWave = IQAA.Store.setEndlessWave(result.wave);
         IQAA.Store.get().totalPlays++;
         IQAA.Store.save();
       } else if (config.dailyId) {
@@ -411,6 +414,16 @@
       }
       xpEl.classList.remove('hidden');
       document.getElementById('results-newbest').classList.toggle('hidden', !newBest);
+      /* أبعد موجة في بلا نهاية */
+      const waveEl = document.getElementById('results-wave');
+      if (waveEl) {
+        if (config.levelIndex === -2 && result.wave) {
+          waveEl.textContent = '🌊 وصلت للموجة ' + this.arNum(result.wave) + (newWave ? ' — أبعد موجة ليك لحد دلوقتي!' : ' · أبعد موجة مسجلة: ' + this.arNum(IQAA.Store.get().endlessWave || result.wave));
+          waveEl.classList.remove('hidden');
+        } else {
+          waveEl.classList.add('hidden');
+        }
+      }
       /* فرق النقاط عن الرقم السابق */
       const deltaEl = document.getElementById('results-delta');
       if (deltaEl) {

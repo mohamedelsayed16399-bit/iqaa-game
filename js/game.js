@@ -540,6 +540,7 @@
         maxCombo: this.maxCombo, counts: this.counts,
         failed, title: this.config.title,
         fullCombo: !failed && this.counts.miss === 0 && total > 0,
+        wave: this.chunkMarks ? this.curWave : 0,
         holdsCompleted: this.notes.filter(n => n.holdComplete).length
       };
       if (this.onFinish) this.onFinish(result, this.config);
