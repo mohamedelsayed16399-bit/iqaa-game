@@ -113,6 +113,9 @@
       this.activeHolds = [null, null, null, null];
       this.pointerLanes = {};
       this.approach = config.approach || Math.max(1.0, 1.7 - (this.song.bpm - 90) / 100);
+      const spd = IQAA.Store.get().settings.speed;
+      if (spd === 'slow') this.approach *= 1.25;
+      else if (spd === 'fast') this.approach *= 0.75;
       this.chunkMarks = this.song.chunkMarks || null;
       this.curBpm = 0;
       const bpmEl = document.getElementById('hud-bpm');
@@ -214,7 +217,14 @@
         this.showJudgment(kind);
         this.spawnParticles(lane, kind);
         IQAA.Audio.sfxHit(kind);
-        if (this.combo > 0 && this.combo % 25 === 0) IQAA.Audio.sfxCombo();
+        if (this.combo > 0 && this.combo % 25 === 0) {
+          IQAA.Audio.sfxCombo();
+          const el = this.els.judgment;
+          el.textContent = '🔥 ' + IQAA.UI.arNum(this.combo) + ' كومبو!';
+          el.className = 'judgment j-milestone';
+          void el.offsetWidth;
+          el.classList.add('show');
+        }
         if (IQAA.Store.get().settings.flash && navigator.vibrate) navigator.vibrate(kind === 'perfect' ? 12 : 8);
         this.els.comboWrap.classList.add('bump');
         setTimeout(() => this.els.comboWrap.classList.remove('bump'), 110);

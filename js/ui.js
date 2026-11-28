@@ -340,6 +340,8 @@
       const off = document.getElementById('set-offset');
       const offVal = document.getElementById('set-offset-val');
       const flash = document.getElementById('set-flash');
+      const speed = document.getElementById('set-speed');
+      speed.value = s.speed || 'normal';
       vol.value = Math.round(s.volume * 100);
       off.value = s.offset;
       offVal.textContent = this.arNum(s.offset);
@@ -355,6 +357,10 @@
       });
       flash.addEventListener('change', () => {
         IQAA.Store.updateSettings({ flash: flash.checked });
+      });
+      speed.addEventListener('change', () => {
+        IQAA.Store.updateSettings({ speed: speed.value });
+        this.toast('اتحفظت السرعة ✅');
       });
       document.getElementById('btn-reset-data').addEventListener('click', () => {
         if (confirm('متأكد؟ كل تقدمك وإيقاعاتك المحفوظة هتتمسح.')) {

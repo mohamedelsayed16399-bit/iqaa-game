@@ -35,7 +35,9 @@
     { id: 'lv5', name: 'ليالي الصحراء', bpm: 128, scale: 'kurd',     root: 48, seed: 5505, bars: 36, diff: 3, desc: 'غموض وسرعة',              theme: ['#2b1a04', '#120b02'] },
     { id: 'lv6', name: 'موجة النيون',   bpm: 136, scale: 'rast',     root: 53, seed: 6606, bars: 36, diff: 4, desc: 'إلكترو بنكهة عربية',      theme: ['#062a33', '#03141c'] },
     { id: 'lv7', name: 'العاصفة',       bpm: 148, scale: 'kurd',     root: 50, seed: 7707, bars: 40, diff: 4, desc: 'مش هتاخد نفسك',           theme: ['#26062b', '#10031a'] },
-    { id: 'lv8', name: 'أسطورة الإيقاع', bpm: 160, scale: 'hijaz',   root: 52, seed: 8808, bars: 44, diff: 5, desc: 'للمحترفين بس',            theme: ['#330616', '#170208'] }
+    { id: 'lv8', name: 'أسطورة الإيقاع', bpm: 160, scale: 'hijaz',   root: 52, seed: 8808, bars: 44, diff: 5, desc: 'للمحترفين بس',            theme: ['#330616', '#170208'] },
+    { id: 'lv9', name: 'طبلة النار',    bpm: 168, scale: 'bayati',  root: 50, seed: 9909, bars: 48, diff: 5, desc: 'بياتي سريع زي البرق',     theme: ['#33240a', '#170f02'] },
+    { id: 'lv10', name: 'القمة',        bpm: 176, scale: 'rast',    root: 53, seed: 1010, bars: 52, diff: 5, desc: 'الاختبار الأخير',          theme: ['#1e0a33', '#0d0317'] }
   ];
 
   const DIFF_NAMES = { 1: 'سهل', 2: 'متوسط', 3: 'صعب', 4: 'أصعب', 5: 'أسطوري' };

@@ -71,7 +71,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">1.3</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">1.4</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -198,6 +198,14 @@
       <label class="setting-row">تعويض التأخير (مللي ثانية)
         <input type="range" id="set-offset" min="-200" max="200" value="0" step="5">
         <span class="setting-hint">لو حسّيت إن ضغطتك صح بس اللعبة بتقول مبكر/متأخر، زوّد أو قلّل هنا. الحالي: <b id="set-offset-val">٠</b></span>
+      </label>
+      <label class="setting-row">سرعة نزول النغمات
+        <select id="set-speed">
+          <option value="slow">هادية</option>
+          <option value="normal">عادية</option>
+          <option value="fast">سريعة</option>
+        </select>
+        <span class="setting-hint">هادية = وقت أطول قبل ما النغمة توصل للخط، سريعة = تحدي أكبر.</span>
       </label>
       <label class="setting-row checkbox-row">
         <input type="checkbox" id="set-flash" checked>
