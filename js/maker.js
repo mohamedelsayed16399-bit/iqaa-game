@@ -1,0 +1,337 @@
+/* إيقاع — صانع الإيقاع */
+(function () {
+  'use strict';
+
+  const ROWS = [
+    { key: 'kick',  label: 'طبلة',      color: 0 },
+    { key: 'snare', label: 'صفقة',      color: 1 },
+    { key: 'hat',   label: 'صاجات',     color: 2 },
+    { key: 'bass',  label: 'باص',       color: 3 },
+    { key: 'lead1', label: 'لحن منخفض', color: 4 },
+    { key: 'lead2', label: 'لحن عالي',  color: 5 }
+  ];
+  const STEPS = 16;
+
+  const Maker = {
+    grid: [],        /* rows x steps booleans */
+    playing: false,
+    timer: null,
+    step: 0,
+    nextTime: 0,
+    cells: [],
+    els: {},
+
+    init() {
+      this.els = {
+        grid: document.getElementById('maker-grid'),
+        play: document.getElementById('maker-play'),
+        tempo: document.getElementById('maker-tempo'),
+        tempoVal: document.getElementById('maker-tempo-val'),
+        scale: document.getElementById('maker-scale'),
+        clear: document.getElementById('maker-clear'),
+        save: document.getElementById('maker-save'),
+        playAsGame: document.getElementById('maker-play-as-game'),
+        saved: document.getElementById('maker-saved')
+      };
+      this.emptyGrid();
+      this.buildGrid();
+      this.bind();
+      this.renderSaved();
+    },
+
+    emptyGrid() {
+      this.grid = ROWS.map(() => new Array(STEPS).fill(false));
+    },
+
+    buildGrid() {
+      const wrap = this.els.grid;
+      wrap.innerHTML = '';
+      this.cells = [];
+      ROWS.forEach((row, r) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'maker-row';
+        const label = document.createElement('div');
+        label.className = 'maker-row-label';
+        label.textContent = row.label;
+        rowEl.appendChild(label);
+        const rowCells = [];
+        for (let s = 0; s < STEPS; s++) {
+          const c = document.createElement('button');
+          c.className = 'maker-cell r' + r + (s % 4 === 0 ? ' beat-4' : '');
+          c.setAttribute('aria-label', row.label + ' ' + (s + 1));
+          c.addEventListener('click', () => {
+            this.grid[r][s] = !this.grid[r][s];
+            c.classList.toggle('on', this.grid[r][s]);
+            if (this.grid[r][s]) this.previewRow(r);
+          });
+          rowEl.appendChild(c);
+          rowCells.push(c);
+        }
+        wrap.appendChild(rowEl);
+        this.cells.push(rowCells);
+      });
+    },
+
+    bind() {
+      this.els.play.addEventListener('click', () => this.togglePlay());
+      this.els.tempo.addEventListener('input', () => {
+        this.els.tempoVal.textContent = IQAA.UI.arNum(+this.els.tempo.value);
+      });
+      this.els.clear.addEventListener('click', () => {
+        this.stop();
+        this.emptyGrid();
+        this.refreshGrid();
+      });
+      this.els.save.addEventListener('click', () => this.saveBeat());
+      this.els.playAsGame.addEventListener('click', () => {
+        if (!this.hasAnyCell()) { IQAA.UI.toast('ركّب إيقاع الأول — دوس على المربعات'); return; }
+        const song = this.toSong('إيقاعك الخاص');
+        this.stop();
+        IQAA.UI.startCustomLevel(song, 'إيقاعك الخاص');
+      });
+    },
+
+    refreshGrid() {
+      for (let r = 0; r < ROWS.length; r++)
+        for (let s = 0; s < STEPS; s++)
+          this.cells[r][s].classList.toggle('on', this.grid[r][s]);
+    },
+
+    hasAnyCell() {
+      return this.grid.some(row => row.some(Boolean));
+    },
+
+    tempo() { return +this.els.tempo.value; },
+    stepDur() { return (60 / this.tempo()) / 4; },
+
+    previewRow(r) {
+      IQAA.Audio.init();
+      const t = IQAA.Audio.now() + 0.02;
+      this.playCell(r, t);
+    },
+
+    playCell(r, t) {
+      const eng = IQAA.Audio;
+      const scaleKey = this.els.scale.value;
+      const scale = IQAA.SCALES[scaleKey].degrees;
+      switch (ROWS[r].key) {
+        case 'kick': eng.kick(t, 1); break;
+        case 'snare': eng.clap(t, 0.9); break;
+        case 'hat': eng.hat(t, false, 0.8); break;
+        case 'bass': eng.bass(t, IQAA.midiToFreq(41), this.stepDur() * 2.5, 0.9); break;
+        case 'lead1': {
+          const deg = scale[(r * 2 + this.step) % scale.length];
+          eng.lead(t, IQAA.midiToFreq(57 + deg), this.stepDur() * 1.8, 0.8);
+          break;
+        }
+        case 'lead2': {
+          const deg = scale[(3 + this.step) % scale.length];
+          eng.lead(t, IQAA.midiToFreq(69 + deg), this.stepDur() * 1.4, 0.7);
+          break;
+        }
+      }
+    },
+
+    togglePlay() {
+      if (this.playing) { this.stop(); return; }
+      IQAA.Audio.init();
+      this.playing = true;
+      this.els.play.textContent = '⏸ وقّف';
+      this.step = 0;
+      this.nextTime = IQAA.Audio.now() + 0.08;
+      this.timer = setInterval(() => this.tick(), 25);
+    },
+
+    tick() {
+      const ahead = IQAA.Audio.now() + 0.12;
+      while (this.nextTime < ahead) {
+        const s = this.step;
+        const t = this.nextTime;
+        for (let r = 0; r < ROWS.length; r++) {
+          if (this.grid[r][s]) this.playCellAt(r, s, t);
+        }
+        /* إضاءة العمود */
+        const delay = Math.max(0, (t - IQAA.Audio.now()) * 1000);
+        setTimeout(() => this.lightColumn(s), delay);
+        this.step = (this.step + 1) % STEPS;
+        this.nextTime += this.stepDur();
+      }
+    },
+
+    playCellAt(r, s, t) {
+      const eng = IQAA.Audio;
+      const scale = IQAA.SCALES[this.els.scale.value].degrees;
+      switch (ROWS[r].key) {
+        case 'kick': eng.kick(t, 1); break;
+        case 'snare': eng.clap(t, 0.9); break;
+        case 'hat': eng.hat(t, s % 4 === 2, 0.8); break;
+        case 'bass': {
+          const deg = scale[s % 8 === 4 ? 3 : 0];
+          eng.bass(t, IQAA.midiToFreq(41 + deg), this.stepDur() * 2.5, 0.9);
+          break;
+        }
+        case 'lead1': {
+          const deg = scale[(s * 2) % scale.length] + scale[Math.floor(s / 8) * 2 % scale.length];
+          eng.lead(t, IQAA.midiToFreq(57 + deg), this.stepDur() * 1.8, 0.8);
+          break;
+        }
+        case 'lead2': {
+          const deg = scale[(s + 3) % scale.length] + scale[Math.floor(s / 4) % scale.length];
+          eng.lead(t, IQAA.midiToFreq(69 + deg), this.stepDur() * 1.4, 0.7);
+          break;
+        }
+      }
+    },
+
+    lightColumn(s) {
+      if (!this.playing) return;
+      for (let r = 0; r < ROWS.length; r++) {
+        for (let i = 0; i < STEPS; i++) {
+          this.cells[r][i].classList.toggle('playing', i === s);
+        }
+      }
+    },
+
+    stop() {
+      this.playing = false;
+      this.els.play.textContent = '▶ شغّل';
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      for (const row of this.cells) for (const c of row) c.classList.remove('playing');
+    },
+
+    /* تحويل الإيقاع لأغنية قابلة للعب */
+    toSong(title, savedBeat) {
+      const bpm = savedBeat ? savedBeat.bpm : this.tempo();
+      const scaleKey = savedBeat ? savedBeat.scale : this.els.scale.value;
+      const grid = savedBeat ? savedBeat.grid : this.grid;
+      const stepDur = (60 / bpm) / 4;
+      const scale = IQAA.SCALES[scaleKey].degrees;
+      const repeats = 12;
+      const events = [];
+      const notes = [];
+      const rnd = IQAA.mulberry32(4242);
+
+      for (let rep = 0; rep < repeats; rep++) {
+        for (let s = 0; s < STEPS; s++) {
+          const t = (rep * STEPS + s) * stepDur;
+          for (let r = 0; r < ROWS.length; r++) {
+            if (!grid[r][s]) continue;
+            switch (ROWS[r].key) {
+              case 'kick':
+                events.push({ t, inst: 'kick', vel: 1 });
+                events.push({ t, inst: 'bass', freq: IQAA.midiToFreq(41), dur: stepDur * 2.5, vel: 0.9 });
+                break;
+              case 'snare': events.push({ t, inst: 'clap', vel: 0.9 }); break;
+              case 'hat': events.push({ t, inst: 'hat', open: s % 4 === 2, vel: 0.8 }); break;
+              case 'bass': {
+                const deg = scale[s % 8 === 4 ? 3 : 0];
+                events.push({ t, inst: 'bass', freq: IQAA.midiToFreq(41 + deg), dur: stepDur * 2.5, vel: 0.9 });
+                break;
+              }
+              case 'lead1': {
+                const deg = scale[(s * 2) % scale.length];
+                events.push({ t, inst: 'lead', freq: IQAA.midiToFreq(57 + deg), dur: stepDur * 1.8, vel: 0.8 });
+                break;
+              }
+              case 'lead2': {
+                const deg = scale[(s + 3) % scale.length];
+                events.push({ t, inst: 'lead', freq: IQAA.midiToFreq(69 + deg), dur: stepDur * 1.4, vel: 0.7 });
+                break;
+              }
+            }
+            /* خلايا الصفوف دي بتتحول لنغمات لعب */
+            if (r <= 3 && rep >= 2 && rnd() < 0.85) {
+              notes.push({ t, lane: r % 4 });
+            }
+          }
+        }
+      }
+      notes.sort((a, b) => a.t - b.t || a.lane - b.lane);
+      /* شيل اللي على نفس الخطوة في نفس المسار */
+      const clean = [];
+      for (const n of notes) {
+        if (clean.length && Math.abs(n.t - clean[clean.length - 1].t) < stepDur * 0.9 && n.lane === clean[clean.length - 1].lane) continue;
+        clean.push(n);
+      }
+      return {
+        bpm, title,
+        duration: repeats * STEPS * stepDur,
+        events: events.sort((a, b) => a.t - b.t),
+        notes: clean
+      };
+    },
+
+    saveBeat() {
+      if (!this.hasAnyCell()) { IQAA.UI.toast('مفيش إيقاع يتحفظ — دوس على المربعات الأول'); return; }
+      const n = IQAA.Store.get().beats.length + 1;
+      const name = prompt('اسم الإيقاع؟', 'إيقاعي ' + IQAA.UI.arNum(n));
+      if (name === null) return;
+      const beat = {
+        id: 'beat-' + Date.now(),
+        name: name.trim() || ('إيقاعي ' + n),
+        bpm: this.tempo(),
+        scale: this.els.scale.value,
+        grid: this.grid.map(row => row.slice()),
+        created: Date.now()
+      };
+      IQAA.Store.addBeat(beat);
+      this.renderSaved();
+      IQAA.UI.toast('اتحفظ ✅');
+    },
+
+    renderSaved() {
+      const wrap = this.els.saved;
+      const beats = IQAA.Store.get().beats;
+      wrap.innerHTML = '';
+      if (!beats.length) {
+        wrap.innerHTML = '<p style="color:var(--muted);font-size:13px;margin:4px 0;">لسه مفيش إيقاعات محفوظة.</p>';
+        return;
+      }
+      for (const b of beats) {
+        const el = document.createElement('div');
+        el.className = 'saved-beat';
+        const info = document.createElement('div');
+        info.style.flex = '1';
+        info.innerHTML = '<div class="name"></div><div class="meta"></div>';
+        info.querySelector('.name').textContent = b.name;
+        info.querySelector('.meta').textContent =
+          'سرعة ' + IQAA.UI.arNum(b.bpm) + ' · مقام ' + (IQAA.SCALES[b.scale] ? IQAA.SCALES[b.scale].name : b.scale);
+        const btnLoad = document.createElement('button');
+        btnLoad.className = 'btn btn-ghost';
+        btnLoad.textContent = 'فتح';
+        btnLoad.addEventListener('click', () => {
+          this.stop();
+          this.grid = b.grid.map(row => row.slice());
+          this.els.tempo.value = b.bpm;
+          this.els.tempoVal.textContent = IQAA.UI.arNum(b.bpm);
+          this.els.scale.value = b.scale;
+          this.refreshGrid();
+          IQAA.UI.toast('اتفتح — عدّل براحتك');
+        });
+        const btnPlay = document.createElement('button');
+        btnPlay.className = 'btn btn-accent';
+        btnPlay.textContent = '🎮 العب';
+        btnPlay.addEventListener('click', () => {
+          this.stop();
+          IQAA.UI.startCustomLevel(this.toSong(b.name, b), b.name);
+        });
+        const btnDel = document.createElement('button');
+        btnDel.className = 'btn btn-danger';
+        btnDel.textContent = '🗑';
+        btnDel.addEventListener('click', () => {
+          if (confirm('تمسح «' + b.name + '»؟')) {
+            IQAA.Store.deleteBeat(b.id);
+            this.renderSaved();
+          }
+        });
+        el.appendChild(info);
+        el.appendChild(btnLoad);
+        el.appendChild(btnPlay);
+        el.appendChild(btnDel);
+        wrap.appendChild(el);
+      }
+    }
+  };
+
+  IQAA.Maker = Maker;
+})();

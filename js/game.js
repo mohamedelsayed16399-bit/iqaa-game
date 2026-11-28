@@ -1,0 +1,383 @@
+/* إيقاع — مشهد اللعب */
+(function () {
+  'use strict';
+
+  const LANE_COLORS = ['#ff3d8a', '#ffc93d', '#3dffa0', '#28e0ff'];
+  const WINDOWS = { perfect: 0.07, good: 0.14, ok: 0.21 };
+  const JUDGE_TEXT = { perfect: 'مثالية!', good: 'جيدة', ok: 'مقبولة', miss: 'فائتة' };
+  const SCORES = { perfect: 300, good: 150, ok: 60 };
+
+  const Game = {
+    canvas: null, ctx: null,
+    running: false, paused: false,
+    config: null, player: null, song: null,
+    notes: [], noteIdx: 0,
+    score: 0, combo: 0, maxCombo: 0,
+    counts: null, energy: 100,
+    approach: 1.5,
+    raf: 0, lastFrame: 0,
+    laneFlash: [0, 0, 0, 0],
+    particles: [],
+    onFinish: null,
+    finished: false,
+
+    els: {},
+
+    init() {
+      this.canvas = document.getElementById('game-canvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.els = {
+        score: document.getElementById('hud-score'),
+        combo: document.getElementById('hud-combo'),
+        comboWrap: document.getElementById('hud-combo-wrap'),
+        energy: document.getElementById('hud-energy-fill'),
+        judgment: document.getElementById('game-judgment'),
+        countdown: document.getElementById('game-countdown'),
+        pauseOverlay: document.getElementById('game-pause-overlay')
+      };
+      this.bindInput();
+      window.addEventListener('resize', () => this.resize());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && this.running && !this.paused && !this.finished) this.pause();
+      });
+    },
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = this.canvas.clientWidth * dpr;
+      this.canvas.height = this.canvas.clientHeight * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.W = this.canvas.clientWidth;
+      this.H = this.canvas.clientHeight;
+    },
+
+    bindInput() {
+      this.canvas.addEventListener('pointerdown', (e) => {
+        if (!this.running || this.paused || this.finished) return;
+        const rect = this.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const lane = Math.max(0, Math.min(3, Math.floor(x / (rect.width / 4))));
+        this.hitLane(lane);
+      });
+      window.addEventListener('keydown', (e) => {
+        if (!this.running || this.paused || this.finished) return;
+        const map = { d: 0, f: 1, j: 2, k: 3, ArrowLeft: 3, ArrowDown: 2, ArrowUp: 1, ArrowRight: 0, '1': 0, '2': 1, '3': 2, '4': 3 };
+        const lane = map[e.key] !== undefined ? map[e.key] : map[e.key.toLowerCase()];
+        if (lane !== undefined) { e.preventDefault(); this.hitLane(lane); }
+      });
+      document.getElementById('btn-pause').addEventListener('click', () => this.pause());
+      document.getElementById('btn-resume').addEventListener('click', () => this.resume());
+      document.getElementById('btn-restart').addEventListener('click', () => {
+        this.stopAll();
+        this.start(this.config, this.onFinish);
+      });
+      document.getElementById('btn-quit').addEventListener('click', () => {
+        this.stopAll();
+        IQAA.UI.show('home');
+      });
+    },
+
+    /* config: { song, title, levelIndex, isEndless, approach } */
+    start(config, onFinish) {
+      this.config = config;
+      this.onFinish = onFinish;
+      this.song = config.song;
+      this.notes = this.song.notes.map(n => ({ t: n.t, lane: n.lane, judged: false, result: null }));
+      this.noteIdx = 0;
+      this.score = 0; this.combo = 0; this.maxCombo = 0;
+      this.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
+      this.energy = 100;
+      this.finished = false;
+      this.particles = [];
+      this.laneFlash = [0, 0, 0, 0];
+      this.approach = config.approach || Math.max(1.0, 1.7 - (this.song.bpm - 90) / 100);
+      IQAA.Audio.init();
+      IQAA.Audio.setVolume(IQAA.Store.get().settings.volume);
+      this.resize();
+      this.updateHUD();
+      this.running = true;
+      this.paused = false;
+      this.els.pauseOverlay.classList.add('hidden');
+      this.runCountdown(() => {
+        this.player = IQAA.createPlayer(this.song);
+        this.player.start(0, () => this.finish(false));
+        this.lastFrame = performance.now();
+        cancelAnimationFrame(this.raf);
+        this.raf = requestAnimationFrame((ts) => this.frame(ts));
+      });
+    },
+
+    runCountdown(done) {
+      const cd = this.els.countdown;
+      const steps = ['٣', '٢', '١', 'يلا!'];
+      let i = 0;
+      cd.classList.remove('hidden');
+      const next = () => {
+        if (i >= steps.length) {
+          cd.classList.add('hidden');
+          done();
+          return;
+        }
+        cd.textContent = steps[i];
+        cd.classList.remove('zoom');
+        void cd.offsetWidth;
+        cd.classList.add('zoom');
+        IQAA.Audio.sfxTick(i === steps.length - 1);
+        i++;
+        setTimeout(next, i === steps.length ? 500 : 700);
+      };
+      next();
+    },
+
+    pause() {
+      if (!this.running || this.finished) return;
+      this.paused = true;
+      if (this.player) this.player.pause();
+      this.els.pauseOverlay.classList.remove('hidden');
+    },
+
+    resume() {
+      if (!this.paused) return;
+      this.els.pauseOverlay.classList.add('hidden');
+      if (this.player) this.player.resume();
+      this.paused = false;
+      this.lastFrame = performance.now();
+    },
+
+    stopAll() {
+      this.running = false;
+      this.paused = false;
+      cancelAnimationFrame(this.raf);
+      if (this.player) { this.player.stop(); this.player = null; }
+      this.els.pauseOverlay.classList.add('hidden');
+      this.els.countdown.classList.add('hidden');
+    },
+
+    songTime() {
+      const off = (IQAA.Store.get().settings.offset || 0) / 1000;
+      return this.player ? this.player.songTime() + off : -99;
+    },
+
+    hitLane(lane) {
+      const st = this.songTime();
+      if (st < -0.5) return;
+      this.laneFlash[lane] = 1;
+      /* أقرب نغمة في المسار */
+      let best = null, bestDt = Infinity;
+      for (let i = 0; i < this.notes.length; i++) {
+        const n = this.notes[i];
+        if (n.judged || n.lane !== lane) continue;
+        const dt = Math.abs(n.t - st);
+        if (dt < bestDt) { bestDt = dt; best = n; }
+        if (n.t - st > WINDOWS.ok) break;
+      }
+      if (best && bestDt <= WINDOWS.ok) {
+        best.judged = true;
+        let kind;
+        if (bestDt <= WINDOWS.perfect) kind = 'perfect';
+        else if (bestDt <= WINDOWS.good) kind = 'good';
+        else kind = 'ok';
+        best.result = kind;
+        this.counts[kind]++;
+        this.combo++;
+        if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+        const mult = 1 + Math.min(this.combo, 100) / 100;
+        this.score += Math.round(SCORES[kind] * mult);
+        this.energy = Math.min(100, this.energy + (kind === 'perfect' ? 3 : kind === 'good' ? 2 : 1));
+        this.showJudgment(kind);
+        this.spawnParticles(lane, kind);
+        IQAA.Audio.sfxHit(kind);
+        if (this.combo > 0 && this.combo % 25 === 0) IQAA.Audio.sfxCombo();
+        if (IQAA.Store.get().settings.flash && navigator.vibrate) navigator.vibrate(kind === 'perfect' ? 12 : 8);
+        this.els.comboWrap.classList.add('bump');
+        setTimeout(() => this.els.comboWrap.classList.remove('bump'), 110);
+        this.updateHUD();
+      }
+    },
+
+    showJudgment(kind) {
+      const el = this.els.judgment;
+      el.textContent = JUDGE_TEXT[kind];
+      el.className = 'judgment j-' + kind;
+      void el.offsetWidth;
+      el.classList.add('show');
+    },
+
+    spawnParticles(lane, kind) {
+      const laneW = this.W / 4;
+      const cx = laneW * lane + laneW / 2;
+      const cy = this.H * 0.82;
+      const n = kind === 'perfect' ? 14 : kind === 'good' ? 9 : 5;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 60 + Math.random() * 180;
+        this.particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
+          life: 1, color: LANE_COLORS[lane],
+          size: 2 + Math.random() * 4
+        });
+      }
+    },
+
+    frame(ts) {
+      if (!this.running) return;
+      const dt = Math.min(0.05, (ts - this.lastFrame) / 1000);
+      this.lastFrame = ts;
+
+      if (!this.paused && !this.finished) {
+        const st = this.songTime();
+        /* فوّت النغمات اللي عدت */
+        while (this.noteIdx < this.notes.length) {
+          const n = this.notes[this.noteIdx];
+          if (n.judged) { this.noteIdx++; continue; }
+          if (st - n.t > WINDOWS.ok) {
+            n.judged = true; n.result = 'miss';
+            this.counts.miss++;
+            this.combo = 0;
+            this.energy -= 8;
+            this.showJudgment('miss');
+            IQAA.Audio.sfxHit('miss');
+            this.updateHUD();
+            this.noteIdx++;
+            if (this.energy <= 0) { this.finish(true); return; }
+          } else break;
+        }
+        for (let i = 0; i < 4; i++) this.laneFlash[i] = Math.max(0, this.laneFlash[i] - dt * 5);
+        /* جزيئات */
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.vy += 300 * dt;
+          p.life -= dt * 1.8;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+        this.render(st, dt);
+      }
+      this.raf = requestAnimationFrame((t2) => this.frame(t2));
+    },
+
+    render(st) {
+      const ctx = this.ctx, W = this.W, H = this.H;
+      const laneW = W / 4;
+      const hitY = H * 0.82;
+      const level = IQAA.Audio.getLevel();
+      const flash = IQAA.Store.get().settings.flash;
+
+      /* خلفية */
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#0b0620');
+      g.addColorStop(1, '#1a0b3a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      /* توهج مع الصوت */
+      if (flash && level > 0.02) {
+        const rg = ctx.createRadialGradient(W / 2, hitY, 10, W / 2, hitY, W * 0.8);
+        rg.addColorStop(0, 'rgba(184,41,255,' + (level * 0.35).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      /* خطوط المسارات */
+      for (let i = 0; i < 4; i++) {
+        if (this.laneFlash[i] > 0) {
+          ctx.fillStyle = LANE_COLORS[i] + Math.round(this.laneFlash[i] * 40).toString(16).padStart(2, '0');
+          ctx.fillRect(i * laneW, 0, laneW, H);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(i * laneW, 0);
+        ctx.lineTo(i * laneW, H);
+        ctx.stroke();
+      }
+
+      /* خط الضربة */
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(0, hitY - 2, W, 4);
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.arc(laneW * i + laneW / 2, hitY, Math.min(laneW * 0.22, 26), 0, Math.PI * 2);
+        ctx.strokeStyle = LANE_COLORS[i];
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = 0.85;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      /* النغمات */
+      for (let i = this.noteIdx; i < this.notes.length; i++) {
+        const n = this.notes[i];
+        const until = n.t - st;
+        if (until > this.approach) break;
+        if (n.judged && n.result === 'miss') continue;
+        if (n.judged) continue;
+        const progress = 1 - until / this.approach;
+        const y = hitY * progress;
+        if (y < -30) continue;
+        const x = laneW * n.lane + laneW / 2;
+        const r = Math.min(laneW * 0.19, 22);
+        /* توهج */
+        ctx.shadowColor = LANE_COLORS[n.lane];
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = LANE_COLORS[n.lane];
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fill();
+      }
+
+      /* جزيئات */
+      for (const p of this.particles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    },
+
+    updateHUD() {
+      this.els.score.textContent = IQAA.UI.arNum(this.score);
+      this.els.combo.textContent = IQAA.UI.arNum(this.combo);
+      this.els.energy.style.width = Math.max(0, this.energy) + '%';
+    },
+
+    finish(failed) {
+      if (this.finished) return;
+      this.finished = true;
+      this.stopAll();
+      const total = this.counts.perfect + this.counts.good + this.counts.ok + this.counts.miss;
+      const weighted = this.counts.perfect + this.counts.good * 0.65 + this.counts.ok * 0.3;
+      const acc = total ? Math.round((weighted / total) * 1000) / 10 : 0;
+      let grade = 'D';
+      if (!failed) {
+        if (acc >= 95) grade = 'S';
+        else if (acc >= 88) grade = 'A';
+        else if (acc >= 78) grade = 'B';
+        else if (acc >= 65) grade = 'C';
+      }
+      let stars = 0;
+      if (!failed) {
+        if (acc >= 95) stars = 3;
+        else if (acc >= 85) stars = 2;
+        else stars = 1;
+      }
+      const result = {
+        score: this.score, acc, grade, stars,
+        maxCombo: this.maxCombo, counts: this.counts,
+        failed, title: this.config.title
+      };
+      if (this.onFinish) this.onFinish(result, this.config);
+    }
+  };
+
+  IQAA.Game = Game;
+})();

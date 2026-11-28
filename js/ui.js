@@ -1,0 +1,285 @@
+/* إيقاع — إدارة الشاشات والواجهة */
+(function () {
+  'use strict';
+
+  let deferredInstall = null;
+  let lastConfig = null;
+
+  const UI = {
+    screens: {},
+
+    init() {
+      ['splash', 'home', 'levels', 'game', 'results', 'maker', 'settings'].forEach(id => {
+        this.screens[id] = document.getElementById('screen-' + id);
+      });
+      /* أزرار التنقل */
+      document.querySelectorAll('[data-go]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const go = btn.getAttribute('data-go');
+          if (go === 'endless') { this.startEndless(); return; }
+          if (go === 'levels') this.renderLevels();
+          if (go === 'home') this.renderHomeStats();
+          this.show(go);
+        });
+      });
+      document.getElementById('btn-start').addEventListener('click', () => {
+        IQAA.Audio.init();
+        this.renderHomeStats();
+        this.show('home');
+      });
+      /* النتائج */
+      document.getElementById('btn-retry').addEventListener('click', () => {
+        if (lastConfig) this.launch(lastConfig);
+      });
+      document.getElementById('btn-results-home').addEventListener('click', () => this.show('home'));
+      document.getElementById('btn-next-level').addEventListener('click', () => {
+        if (lastConfig && lastConfig.levelIndex >= 0 && lastConfig.levelIndex + 1 < IQAA.LEVELS.length) {
+          this.startLevel(lastConfig.levelIndex + 1);
+        }
+      });
+      this.bindSettings();
+      this.bindInstall();
+    },
+
+    show(id) {
+      Object.values(this.screens).forEach(s => s.classList.remove('active'));
+      this.screens[id].classList.add('active');
+      if (id === 'home') this.renderHomeStats();
+      if (id === 'levels') this.renderLevels();
+    },
+
+    arNum(n) {
+      try { return Number(n).toLocaleString('ar-EG'); }
+      catch (e) { return String(n); }
+    },
+
+    toast(msg, ms) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => t.classList.add('hidden'), ms || 2200);
+    },
+
+    renderHomeStats() {
+      const d = IQAA.Store.get();
+      const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
+      const el = document.getElementById('home-stats');
+      el.innerHTML =
+        '⭐ ' + this.arNum(stars) + ' نجمة<br>' +
+        '🎮 لعبت ' + this.arNum(d.totalPlays) + ' مرة' +
+        (d.endlessBest ? '<br>♾️ رقمك في بلا نهاية: ' + this.arNum(d.endlessBest) : '');
+    },
+
+    renderLevels() {
+      const grid = document.getElementById('levels-grid');
+      const d = IQAA.Store.get();
+      grid.innerHTML = '';
+      IQAA.LEVELS.forEach((lv, i) => {
+        const locked = i >= d.unlocked;
+        const best = d.bests[lv.id];
+        const card = document.createElement('button');
+        card.className = 'level-card' + (locked ? ' locked' : '');
+        let stars = '';
+        for (let s = 0; s < 3; s++) stars += '<span class="' + (best && best.stars > s ? '' : 'off') + '">★</span>';
+        card.innerHTML =
+          '<span class="level-num">' + this.arNum(i + 1) + '</span>' +
+          (locked ? '<span class="level-lock">🔒</span>' : '') +
+          '<div class="level-name"></div>' +
+          '<div class="level-meta">' + this.arNum(lv.bpm) + ' BPM · مقام ' + IQAA.SCALES[lv.scale].name + '</div>' +
+          '<div class="level-meta">' + lv.desc + '</div>' +
+          '<span class="diff-pill diff-' + lv.diff + '">' + IQAA.DIFF_NAMES[lv.diff] + '</span>' +
+          '<div class="level-stars">' + stars + '</div>' +
+          (best ? '<div class="level-best">أفضل نتيجة: ' + this.arNum(best.score) + ' (' + best.grade + ')</div>' : '');
+        card.querySelector('.level-name').textContent = lv.name;
+        card.addEventListener('click', () => {
+          if (locked) { this.toast('عدّي المستوى اللي قبله الأول 🔒'); return; }
+          this.startLevel(i);
+        });
+        grid.appendChild(card);
+      });
+    },
+
+    startLevel(i) {
+      const def = IQAA.LEVELS[i];
+      const song = IQAA.generateSong(def);
+      this.launch({ song, title: def.name, levelIndex: i });
+    },
+
+    startCustomLevel(song, title) {
+      this.launch({ song, title, levelIndex: -1 });
+    },
+
+    startEndless() {
+      const song = this.buildEndlessSong();
+      this.launch({ song, title: 'بلا نهاية', levelIndex: -2 });
+    },
+
+    buildEndlessSong() {
+      const events = [], notes = [];
+      let offset = 0;
+      let bpm = 100;
+      for (let c = 0; c < 40; c++) {
+        if (c > 0 && c % 4 === 0) bpm = Math.min(180, bpm + 8);
+        const chunk = IQAA.generateEndlessChunk(c, bpm);
+        for (const ev of chunk.song.events) events.push({ ...ev, t: ev.t + offset });
+        for (const n of chunk.song.notes) notes.push({ ...n, t: n.t + offset });
+        offset += chunk.song.duration;
+      }
+      return { bpm: 120, duration: offset, events, notes, endless: true };
+    },
+
+    launch(config) {
+      lastConfig = config;
+      this.show('game');
+      IQAA.Game.start(config, (result, cfg) => this.showResults(result, cfg));
+    },
+
+    showResults(result, config) {
+      const d = IQAA.Store.get();
+      let newBest = false;
+      if (config.levelIndex >= 0) {
+        const lvId = IQAA.LEVELS[config.levelIndex].id;
+        if (!result.failed) {
+          newBest = IQAA.Store.recordBest(lvId, {
+            score: result.score, acc: result.acc, grade: result.grade,
+            stars: result.stars, combo: result.maxCombo
+          });
+          if (result.stars > 0) IQAA.Store.unlockUpTo(config.levelIndex + 2);
+        } else {
+          IQAA.Store.get().totalPlays++;
+          IQAA.Store.save();
+        }
+      } else if (config.levelIndex === -2) {
+        newBest = IQAA.Store.setEndlessBest(result.score);
+        IQAA.Store.get().totalPlays++;
+        IQAA.Store.save();
+      } else {
+        IQAA.Store.get().totalPlays++;
+        IQAA.Store.save();
+      }
+
+      document.getElementById('results-grade').textContent = result.failed ? '✖' : result.grade;
+      document.getElementById('results-title').textContent =
+        (result.failed ? 'الطاقة خلصت في ' : '') + result.title;
+      let stars = '';
+      for (let s = 0; s < 3; s++) stars += '<span class="' + (result.stars > s ? '' : 'off') + '">★</span>';
+      document.getElementById('results-stars').innerHTML = stars;
+      document.getElementById('res-score').textContent = this.arNum(result.score);
+      document.getElementById('res-acc').textContent = this.arNum(result.acc) + '٪';
+      document.getElementById('res-combo').textContent = this.arNum(result.maxCombo);
+      let bestVal = result.score;
+      if (config.levelIndex >= 0) {
+        const b = IQAA.Store.best(IQAA.LEVELS[config.levelIndex].id);
+        bestVal = b ? b.score : result.score;
+      } else if (config.levelIndex === -2) {
+        bestVal = IQAA.Store.get().endlessBest;
+      }
+      document.getElementById('res-best').textContent = this.arNum(bestVal);
+      const bd = document.getElementById('results-breakdown');
+      bd.innerHTML =
+        '<span>مثالية <b>' + this.arNum(result.counts.perfect) + '</b></span>' +
+        '<span>جيدة <b>' + this.arNum(result.counts.good) + '</b></span>' +
+        '<span>مقبولة <b>' + this.arNum(result.counts.ok) + '</b></span>' +
+        '<span>فائتة <b>' + this.arNum(result.counts.miss) + '</b></span>';
+      document.getElementById('results-newbest').classList.toggle('hidden', !newBest);
+
+      const nextBtn = document.getElementById('btn-next-level');
+        const hasNext = config.levelIndex >= 0 && config.levelIndex + 1 < IQAA.LEVELS.length && !result.failed;
+      nextBtn.classList.toggle('hidden', !hasNext);
+      this.show('results');
+    },
+
+    bindSettings() {
+      const s = IQAA.Store.get().settings;
+      const vol = document.getElementById('set-volume');
+      const off = document.getElementById('set-offset');
+      const offVal = document.getElementById('set-offset-val');
+      const flash = document.getElementById('set-flash');
+      vol.value = Math.round(s.volume * 100);
+      off.value = s.offset;
+      offVal.textContent = this.arNum(s.offset);
+      flash.checked = !!s.flash;
+
+      vol.addEventListener('input', () => {
+        IQAA.Store.updateSettings({ volume: vol.value / 100 });
+        IQAA.Audio.setVolume(vol.value / 100);
+      });
+      off.addEventListener('input', () => {
+        IQAA.Store.updateSettings({ offset: +off.value });
+        offVal.textContent = this.arNum(+off.value);
+      });
+      flash.addEventListener('change', () => {
+        IQAA.Store.updateSettings({ flash: flash.checked });
+      });
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        if (confirm('متأكد؟ كل تقدمك وإيقاعاتك المحفوظة هتتمسح.')) {
+          IQAA.Store.resetAll();
+          this.toast('اتمسح كل حاجة');
+          this.renderHomeStats();
+          IQAA.Maker.renderSaved();
+        }
+      });
+      document.getElementById('btn-calibrate').addEventListener('click', () => this.calibrate());
+    },
+
+    calibrate() {
+      IQAA.Audio.init();
+      const eng = IQAA.Audio;
+      const bpm = 100, beatsN = 8;
+      const interval = 60 / bpm;
+      const t0 = eng.now() + 0.6;
+      const taps = [];
+      for (let i = 0; i < beatsN; i++) {
+        const t = t0 + i * interval;
+        const o = eng.ctx.createOscillator(), g = eng.ctx.createGain();
+        o.type = 'square'; o.frequency.value = 1000;
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+        o.connect(g); g.connect(eng.master);
+        o.start(t); o.stop(t + 0.1);
+      }
+      this.toast('دوس على الشاشة مع كل تكة — ' + beatsN + ' تكات', 3500);
+      const onTap = () => taps.push(eng.now());
+      document.addEventListener('pointerdown', onTap);
+      setTimeout(() => {
+        document.removeEventListener('pointerdown', onTap);
+        if (taps.length < 4) { this.toast('معايرة مكملتش — جرب تاني ودوس مع التكات'); return; }
+        /* قارن كل ضغطة بأقرب تكة */
+        const diffs = [];
+        for (const tap of taps) {
+          let bestD = Infinity;
+          for (let i = 0; i < beatsN; i++) {
+            const d = tap - (t0 + i * interval);
+            if (Math.abs(d) < Math.abs(bestD)) bestD = d;
+          }
+          if (Math.abs(bestD) < 0.3) diffs.push(bestD);
+        }
+        if (!diffs.length) { this.toast('الضغطات بعيدة عن التكات — جرب تاني'); return; }
+        const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+        const ms = Math.round(-avg * 1000 / 5) * 5;
+        IQAA.Store.updateSettings({ offset: ms });
+        document.getElementById('set-offset').value = ms;
+        document.getElementById('set-offset-val').textContent = this.arNum(ms);
+        this.toast('اتظبط التعويض على ' + this.arNum(ms) + ' مللي ثانية ✅', 3000);
+      }, (0.6 + beatsN * interval + 0.6) * 1000);
+    },
+
+    bindInstall() {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstall = e;
+        document.getElementById('btn-install').classList.remove('hidden');
+      });
+      document.getElementById('btn-install').addEventListener('click', async () => {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        await deferredInstall.userChoice;
+        deferredInstall = null;
+        document.getElementById('btn-install').classList.add('hidden');
+      });
+    }
+  };
+
+  IQAA.UI = UI;
+})();
