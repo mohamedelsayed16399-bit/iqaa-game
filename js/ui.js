@@ -736,6 +736,10 @@
       this.toast('الصورة اتحمّلت — ابعتها لصحابك 🖼', 3000);
     },
 
+    applyMotion(on) {
+      document.body.classList.toggle('reduce-motion', !!on);
+    },
+
     bindSettings() {
       const s = IQAA.Store.get().settings;
       const vol = document.getElementById('set-volume');
@@ -765,6 +769,16 @@
           IQAA.Store.updateSettings({ theme: t });
           this.applyTheme(t);
           this.toast(light.checked ? 'الشكل الفاتح شغال ☀️' : 'رجعنا للشكل الغامق 🌙');
+        });
+      }
+      const motion = document.getElementById('set-motion');
+      if (motion) {
+        motion.checked = !!s.reduceMotion;
+        this.applyMotion(!!s.reduceMotion);
+        motion.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ reduceMotion: motion.checked });
+          this.applyMotion(motion.checked);
+          this.toast(motion.checked ? 'الحركة اتقلّلت 🐢' : 'الأنيميشن رجع عادي ✨');
         });
       }
       const prac = document.getElementById('set-practice');

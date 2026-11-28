@@ -43,12 +43,31 @@
         saved: document.getElementById('maker-saved'),
         stepsBtn: document.getElementById('maker-steps'),
         preset: document.getElementById('maker-preset'),
-        importBtn: document.getElementById('maker-import')
+        importBtn: document.getElementById('maker-import'),
+        randomBtn: document.getElementById('maker-random')
       };
       this.emptyGrid();
       this.buildGrid();
       this.bind();
       this.renderSaved();
+    },
+
+    randomize() {
+      this.stop();
+      this.emptyGrid();
+      const s = this.steps;
+      /* طبلة على أول خطوة دايمًا عشان الإيقاع يبقى ليه نبضة */
+      this.grid[0][0] = true;
+      for (let st = 0; st < s; st++) {
+        if (st % 4 === 0 && Math.random() < 0.6) this.grid[0][st] = true;
+        if (st % 4 === 2 && Math.random() < 0.5) this.grid[1][st] = true;
+        if (st % 2 === 0 && Math.random() < 0.65) this.grid[2][st] = true;
+        if (Math.random() < 0.12) this.grid[3][st] = true;
+        if (Math.random() < 0.12) this.grid[4][st] = true;
+        if (Math.random() < 0.10) this.grid[5][st] = true;
+      }
+      this.refreshGrid();
+      IQAA.UI.toast('🎲 إيقاع عشوائي جاهز — عدّل عليه أو دوس تاني');
     },
 
     applyPreset(key) {
@@ -129,6 +148,7 @@
       this.els.stepsBtn.addEventListener('click', () => {
         this.setSteps(this.steps === 16 ? 32 : 16);
       });
+      if (this.els.randomBtn) this.els.randomBtn.addEventListener('click', () => this.randomize());
       this.els.preset.addEventListener('change', () => {
         if (this.els.preset.value) this.applyPreset(this.els.preset.value);
         this.els.preset.value = '';

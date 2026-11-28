@@ -541,3 +541,13 @@ body.light .res-rank-track { background: rgba(0,0,0,.12); }
 .pause-vol { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
 .pause-vol input[type=range] { flex: 1; accent-color: var(--accent); }
 .levels-head { display: flex; justify-content: center; margin-bottom: 12px; }
+
+/* تقليل الحركة */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
