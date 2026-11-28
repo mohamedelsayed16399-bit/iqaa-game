@@ -512,3 +512,9 @@ body.light .tut-dot { background: rgba(36,26,77,.25); }
 body.light .tut-dot.on { background: var(--accent); }
 
 .results-bias { font-size: 13px; color: var(--accent2); background: rgba(40,224,255,.08); border: 1px solid rgba(40,224,255,.25); border-radius: 12px; padding: 9px 13px; max-width: 340px; line-height: 1.7; }
+
+/* ===== شريط تقدم الأغنية + إحصائيات الوقفة (v2.6) ===== */
+#hud-progress { height: 4px; background: rgba(255,255,255,.10); border-radius: 2px; margin: 6px 10px 0; overflow: hidden; }
+#hud-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--good)); border-radius: 2px; transition: width .15s linear; }
+body.light #hud-progress { background: rgba(0,0,0,.12); }
+.pause-stats { font-size: 13px; color: var(--muted); margin: 4px 0 10px; line-height: 1.7; }

@@ -119,6 +119,9 @@
       else if (spd === 'fast') this.approach *= 0.75;
       this.chunkMarks = this.song.chunkMarks || null;
       this.curBpm = 0;
+      this.curWave = 0;
+      this.progFill = document.getElementById('hud-progress-fill');
+      if (this.progFill) this.progFill.style.width = '0%';
       const bpmEl = document.getElementById('hud-bpm');
       bpmEl.classList.toggle('hidden', !this.chunkMarks);
       this.bestTarget = config.endlessBest || 0;
@@ -171,6 +174,12 @@
       if (!this.running || this.finished) return;
       this.paused = true;
       if (this.player) this.player.pause();
+      const statsEl = document.getElementById('pause-stats');
+      if (statsEl) {
+        const st = Math.max(0, this.songTime());
+        const pct = this.song.duration ? Math.min(100, Math.round(st / this.song.duration * 100)) : 0;
+        statsEl.textContent = 'النقاط: ' + IQAA.UI.arNum(this.score) + ' · أطول كومبو: ' + IQAA.UI.arNum(this.maxCombo) + ' · واصل لـ ' + IQAA.UI.arNum(pct) + '٪ من الأغنية';
+      }
       this.els.pauseOverlay.classList.remove('hidden');
     },
 
@@ -294,6 +303,11 @@
 
       if (!this.paused && !this.finished) {
         const st = this.songTime();
+        /* شريط تقدم الأغنية */
+        if (this.progFill && this.song.duration) {
+          const pct = Math.max(0, Math.min(100, st / this.song.duration * 100));
+          this.progFill.style.width = pct.toFixed(1) + '%';
+        }
         /* عدّاد السرعة في بلا نهاية */
         if (this.chunkMarks) {
           let b = this.chunkMarks[0].bpm, wave = 1;

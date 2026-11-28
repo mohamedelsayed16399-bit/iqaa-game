@@ -93,7 +93,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.5</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.6</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -129,6 +129,7 @@
         <div id="hud-bpm" class="hud-bpm hidden"></div>
         <div id="hud-best" class="hud-best hidden"></div>
       </div>
+      <div id="hud-progress"><div id="hud-progress-fill"></div></div>
       <button id="btn-pause" class="btn btn-pause" aria-label="إيقاف مؤقت">⏸</button>
     </div>
     <div id="game-judgment" class="judgment"></div>
@@ -136,6 +137,7 @@
     <div id="game-pause-overlay" class="overlay hidden">
       <div class="panel">
         <h2>وقفة</h2>
+        <p id="pause-stats" class="pause-stats"></p>
         <button id="btn-resume" class="btn btn-primary">كمل</button>
         <button id="btn-restart" class="btn btn-ghost">من الأول</button>
         <button id="btn-quit" class="btn btn-ghost">اخرج للقائمة</button>
