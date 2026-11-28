@@ -234,6 +234,24 @@
         (d.dailyStreak > 1 ? '<br>🔥 سلسلة التحدي: ' + this.arNum(d.dailyStreak) + ' أيام' : '') +
         (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '') +
         (d.lastPlayedAt ? '<br>🕒 آخر لعبة: ' + this.relTime(d.lastPlayedAt) : '');
+      /* نصيحة اليوم — بتتغير كل يوم */
+      const tipEl = document.getElementById('home-tip');
+      if (tipEl) {
+        const TIPS = [
+          'الدقة أهم من السرعة — كومبو طويل بيرفع نقطك أكتر من ضغط عشوائي.',
+          'لو بتغلط في مسار معين، ركّز عينك على خط الضربة مش على النغمة وهي نازلة.',
+          'جرب وضع التدريب على المستويات الصعبة — أبطأ ٢٥٪ ومن غير ما تخسر.',
+          'النغمات المطوّلة بتديك بونص — ما ترفعش إيدك بدري.',
+          'العب بصوت عالي أو سماعات — الإيقاع نفسه هو اللي بيوقّت ضغطاتك.',
+          'تحدي اليوم بيتجدد نص الليل بتوقيت القاهرة — خلّصه قبل ما يضيع.',
+          'لو حسّيت اللعبة متأخرة، جرب المعايرة التلقائية من الإعدادات.',
+          'اصنع إيقاعك الخاص في الصانع وشاركه بكود مع صحابك.',
+          'الضغط على بداية النغمة بالظبط (مثالية) بيدي أعلى نقاط.',
+          'ريّح إيدك بين المستويات — الإجهاد بيقلل الدقة.'
+        ];
+        const dayNum = Math.floor(Date.now() / 86400000);
+        tipEl.textContent = '💡 نصيحة اليوم: ' + TIPS[dayNum % TIPS.length];
+      }
     },
 
     /* ---------- ملفي ---------- */
@@ -304,11 +322,12 @@
         if (!locked) card.style.background = 'linear-gradient(160deg, ' + lv.theme[1] + 'cc, ' + lv.theme[0] + 'e6)';
         let stars = '';
         for (let s = 0; s < 3; s++) stars += '<span class="' + (best && best.stars > s ? '' : 'off') + '">★</span>';
+        const isPractice = !!d.settings.practice;
         card.innerHTML =
           '<span class="level-num">' + this.arNum(i + 1) + '</span>' +
           (locked ? '<span class="level-lock">🔒</span>' : '') +
           '<div class="level-name"></div>' +
-          '<div class="level-meta">' + this.arNum(lv.bpm) + ' BPM · مقام ' + IQAA.SCALES[lv.scale].name + '</div>' +
+          '<div class="level-meta">' + (isPractice ? '🎯 ' + this.arNum(Math.round(lv.bpm * 0.75)) : this.arNum(lv.bpm)) + ' BPM · مقام ' + IQAA.SCALES[lv.scale].name + '</div>' +
           '<div class="level-meta">' + lv.desc + '</div>' +
           '<span class="diff-pill diff-' + lv.diff + '">' + IQAA.DIFF_NAMES[lv.diff] + '</span>' +
           '<div class="level-stars">' + stars + '</div>' +

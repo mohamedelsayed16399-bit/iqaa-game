@@ -569,3 +569,12 @@ body.reduce-motion *::after {
 body.big-text { font-size: 18px; }
 body.big-text .btn { font-size: 1.05em; }
 body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
+
+/* نصيحة اليوم */
+.home-tip {
+  font-size: .82rem;
+  color: #ffd98a;
+  opacity: .92;
+  margin: 2px 0 6px;
+  line-height: 1.5;
+}
