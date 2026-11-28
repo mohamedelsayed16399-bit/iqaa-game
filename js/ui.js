@@ -23,9 +23,10 @@
 
   function checkAchievements(result, config, newUnlocks) {
     const d = IQAA.Store.get();
+    const isPractice = !!(config && config.practice);
     const tryUnlock = (id) => { if (IQAA.Store.unlockAch(id)) newUnlocks.push(id); };
     if (d.totalPlays >= 1) tryUnlock('first-play');
-    if (result) {
+    if (result && !isPractice) {
       if (!result.failed && result.grade === 'S') tryUnlock('first-s');
       if (result.fullCombo) tryUnlock('full-combo');
       if (result.maxCombo >= 50) tryUnlock('combo-50');
@@ -234,8 +235,9 @@
 
     startLevel(i) {
       const def = IQAA.LEVELS[i];
-      const song = IQAA.generateSong(def);
-      this.launch({ song, title: def.name, levelIndex: i, theme: def.theme });
+      const practice = !!IQAA.Store.get().settings.practice;
+      const song = IQAA.generateSong(practice ? Object.assign({}, def, { bpm: Math.round(def.bpm * 0.75) }) : def);
+      this.launch({ song, title: (practice ? '🎯 تدريب · ' : '') + def.name, levelIndex: i, theme: def.theme, practice });
     },
 
     startCustomLevel(song, title) {
@@ -311,7 +313,7 @@
       });
       if (config.levelIndex >= 0) {
         const lvId = IQAA.LEVELS[config.levelIndex].id;
-        if (!result.failed) {
+        if (!result.failed && !config.practice) {
           newBest = IQAA.Store.recordBest(lvId, {
             score: result.score, acc: result.acc, grade: result.grade,
             stars: result.stars, combo: result.maxCombo
@@ -425,6 +427,14 @@
       off.value = s.offset;
       offVal.textContent = this.arNum(s.offset);
       flash.checked = !!s.flash;
+      const prac = document.getElementById('set-practice');
+      if (prac) {
+        prac.checked = !!s.practice;
+        prac.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ practice: prac.checked });
+          this.toast(prac.checked ? 'وضع التدريب شغال 🎯 — المستوى أبطأ ومش بتخسر' : 'وضع التدريب اتقفل — رجعنا للتحدي العادي');
+        });
+      }
 
       vol.addEventListener('input', () => {
         IQAA.Store.updateSettings({ volume: vol.value / 100 });

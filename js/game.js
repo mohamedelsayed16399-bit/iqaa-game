@@ -305,12 +305,12 @@
             n.judged = true; n.result = 'miss';
             this.counts.miss++;
             this.combo = 0;
-            this.energy -= 8;
+            this.energy -= this.config.practice ? 0 : 8;
             this.showJudgment('miss');
             IQAA.Audio.sfxHit('miss');
             this.updateHUD();
             this.noteIdx++;
-            if (this.energy <= 0) { this.finish(true); return; }
+            if (this.energy <= 0 && !this.config.practice) { this.finish(true); return; }
           } else break;
         }
         /* الهولدات النشطة */

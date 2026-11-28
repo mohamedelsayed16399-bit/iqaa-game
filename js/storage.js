@@ -6,7 +6,7 @@
   const defaults = {
     bests: {},        /* levelId -> {score, acc, grade, stars, combo} */
     unlocked: 1,      /* عدد المستويات المفتوحة */
-    settings: { volume: 0.8, offset: 0, flash: true, speed: 'normal' },
+    settings: { volume: 0.8, offset: 0, flash: true, speed: 'normal', practice: false },
     beats: [],        /* إيقاعات المستخدم */
     endlessBest: 0,
     totalPlays: 0,

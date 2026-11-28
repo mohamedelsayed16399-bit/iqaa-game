@@ -424,3 +424,14 @@ html, body {
 .prof-lv { font-weight: 700; }
 .prof-score { color: var(--accent2); font-weight: 800; font-variant-numeric: tabular-nums; }
 .prof-grade { font-weight: 900; color: var(--gold); text-align: center; }
+
+/* ===== وضع التدريب ===== */
+.practice-bar { margin: 0 0 12px; }
+.practice-toggle {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; padding: 11px 14px;
+  font-size: 13px; color: var(--muted); line-height: 1.6;
+}
+.practice-toggle input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--accent2); }
+.practice-toggle:has(input:checked) { border-color: rgba(40,224,255,.5); color: var(--text); }
