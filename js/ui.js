@@ -44,6 +44,20 @@
     if (result && !result.failed && config && config.levelIndex === IQAA.LEVELS.length - 1) tryUnlock('beat-summit');
   }
 
+  /* تقدم الإنجازات المقفلة: [الحالي, الهدف] */
+  function achProgress(id, d, stars) {
+    switch (id) {
+      case 'combo-50':    return [d.bestComboEver || 0, 50];
+      case 'combo-100':   return [d.bestComboEver || 0, 100];
+      case 'stars-15':    return [stars, 15];
+      case 'hold-10':     return [d.holdCount || 0, 10];
+      case 'plays-25':    return [d.totalPlays || 0, 25];
+      case 'streak-3':    return [d.dailyStreak || 0, 3];
+      case 'endless-10k': return [d.endlessBest || 0, 10000];
+      default: return null;
+    }
+  }
+
   /* ---------- الرتب ---------- */
   const RANKS = [
     { xp: 0,     name: 'مبتدئ' },
@@ -133,6 +147,7 @@
       const grid = document.getElementById('ach-grid');
       grid.innerHTML = '';
       let done = 0;
+      const starsTot = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
       for (const a of ACHIEVEMENTS) {
         const has = !!d.ach[a.id];
         if (has) done++;
@@ -142,6 +157,18 @@
           '<div class="ach-text"><div class="ach-name"></div><div class="ach-desc"></div></div>';
         el.querySelector('.ach-name').textContent = a.name;
         el.querySelector('.ach-desc').textContent = a.desc;
+        if (!has) {
+          const pr = achProgress(a.id, d, starsTot);
+          if (pr) {
+            const cur = Math.min(pr[0], pr[1]);
+            const pct = Math.round(cur / pr[1] * 100);
+            const pe = document.createElement('div');
+            pe.className = 'ach-prog';
+            pe.innerHTML = '<div class="ach-prog-track"><div class="ach-prog-fill" style="width:' + pct + '%"></div></div>' +
+              '<span class="ach-prog-num">' + this.arNum(cur) + '/' + this.arNum(pr[1]) + '</span>';
+            el.querySelector('.ach-text').appendChild(pe);
+          }
+        }
         grid.appendChild(el);
       }
       document.getElementById('ach-count').textContent = this.arNum(done) + ' / ' + this.arNum(ACHIEVEMENTS.length);
