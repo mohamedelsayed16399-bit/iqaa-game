@@ -83,7 +83,13 @@
         IQAA.Audio.init();
         this.renderHomeStats();
         this.show('home');
+        if (!IQAA.Store.get().settings.tutorialSeen) setTimeout(() => this.showTutorial(), 450);
       });
+      document.getElementById('btn-continue').addEventListener('click', () => {
+        const i = this.nextLevelIndex();
+        if (i !== null) this.startLevel(i);
+      });
+      this.bindTutorial();
       /* النتائج */
       document.getElementById('btn-retry').addEventListener('click', () => {
         if (lastConfig) this.launch(lastConfig);
@@ -140,6 +146,7 @@
     },
 
     renderHomeStats() {
+      this.renderContinue();
       const d = IQAA.Store.get();
       const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
       const { cur, next } = rankFor(d.xp || 0);
@@ -414,6 +421,70 @@
       } else {
         this.toast(text, 5000);
       }
+    },
+
+    /* ---------- شرح أول مرة ---------- */
+    TUT_STEPS: [
+      { svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#ff3d8a" stroke-width="4" stroke-linecap="round"><path d="M8 52V12"/><path d="M24 52V12"/><path d="M40 52V12"/><path d="M56 52V12"/><path d="M4 40h56" stroke="#ffc93d"/></g><circle cx="24" cy="40" r="7" fill="#ffc93d"/></svg>',
+        title: 'إزاي تلعب؟', text: 'النغمات بتنزل في ٤ مسارات ناحية خط الضربة. اضغط على المسار لحظة ما النغمة توصل للخط بالظبط.' },
+      { svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="10" width="24" height="16" rx="8" fill="#28e0ff"/><rect x="28" y="26" width="8" height="30" rx="4" fill="#28e0ff" opacity=".55"/><circle cx="32" cy="54" r="6" fill="#3dffa0"/></svg>',
+        title: 'النغمات المطوّلة', text: 'لو ورا النغمة شعاع طويل، دوس وفضّل ضاغط لحد ما الشعاع يخلص — بتاخد بونص أكبر.' },
+      { svg: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M34 4 12 36h16l-4 24 24-34H32z" fill="#ffc93d"/></svg>',
+        title: 'الكومبو والطاقة', text: 'كل ضغطة مظبوطة بتزوّد الكومبو والنقاط. الغلطات بتنقّص الطاقة — لو خلصت، المستوى بيقف. تقدر تجرّب «وضع التدريب» من شاشة المستويات.' }
+    ],
+
+    showTutorial() {
+      this._tutIdx = 0;
+      this.renderTutorial();
+      document.getElementById('tutorial').classList.remove('hidden');
+    },
+
+    renderTutorial() {
+      const st = this.TUT_STEPS[this._tutIdx] || this.TUT_STEPS[0];
+      document.getElementById('tut-icon').innerHTML = st.svg || '';
+      document.getElementById('tut-title').textContent = st.title;
+      document.getElementById('tut-text').textContent = st.text;
+      const dots = document.getElementById('tut-dots');
+      dots.innerHTML = this.TUT_STEPS.map((_, i) =>
+        '<span class="tut-dot' + (i === this._tutIdx ? ' on' : '') + '"></span>').join('');
+      const nextBtn = document.getElementById('tut-next');
+      nextBtn.textContent = this._tutIdx >= this.TUT_STEPS.length - 1 ? 'يلا نلعب 🎮' : 'التالي';
+      document.getElementById('tut-skip').classList.toggle('hidden', this._tutIdx >= this.TUT_STEPS.length - 1);
+    },
+
+    closeTutorial() {
+      document.getElementById('tutorial').classList.add('hidden');
+      IQAA.Store.updateSettings({ tutorialSeen: true });
+      this.renderHomeStats();
+    },
+
+    bindTutorial() {
+      document.getElementById('tut-next').addEventListener('click', () => {
+        if (this._tutIdx >= this.TUT_STEPS.length - 1) { this.closeTutorial(); return; }
+        this._tutIdx++;
+        this.renderTutorial();
+      });
+      document.getElementById('tut-skip').addEventListener('click', () => this.closeTutorial());
+    },
+
+    /* ---------- كمّل من هنا ---------- */
+    nextLevelIndex() {
+      const d = IQAA.Store.get();
+      const maxIdx = Math.min(IQAA.LEVELS.length, d.unlocked || 1) - 1;
+      for (let i = 0; i <= maxIdx; i++) {
+        if (!d.bests[IQAA.LEVELS[i].id]) return i;
+      }
+      return maxIdx >= 0 ? maxIdx : null;
+    },
+
+    renderContinue() {
+      const btn = document.getElementById('btn-continue');
+      const i = this.nextLevelIndex();
+      if (i === null) { btn.classList.add('hidden'); return; }
+      const lv = IQAA.LEVELS[i];
+      const best = IQAA.Store.get().bests[lv.id];
+      document.getElementById('continue-title').textContent = lv.name + (best ? ' — حاول تتحسن' : '');
+      btn.classList.remove('hidden');
     },
 
     /* صورة النتيجة: كارت ١٠٨٠×١٠٨٠ يتشير أو يتنزّل */

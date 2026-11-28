@@ -435,3 +435,30 @@ html, body {
 }
 .practice-toggle input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--accent2); }
 .practice-toggle:has(input:checked) { border-color: rgba(40,224,255,.5); color: var(--text); }
+
+/* ===== شرح أول مرة ===== */
+.tut-panel { align-items: center; text-align: center; gap: 12px; max-width: 420px; }
+.tut-icon { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
+.tut-icon svg { width: 64px; height: 64px; }
+.tut-panel h2 { margin: 0; font-size: 22px; }
+.tut-panel p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.9; }
+.tut-dots { display: flex; gap: 7px; justify-content: center; }
+.tut-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.22); }
+.tut-dot.on { background: var(--accent); width: 22px; border-radius: 4px; }
+.tut-panel .btn { width: 100%; }
+
+/* ===== كمّل من هنا ===== */
+.continue-card {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: linear-gradient(135deg, rgba(255,61,138,.22), rgba(40,224,255,.16));
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--radius); padding: 14px 16px;
+  color: var(--text); font-family: inherit; text-align: right;
+  margin-bottom: 12px;
+}
+.continue-card:active { transform: scale(.98); }
+.continue-label { font-size: 12.5px; color: var(--muted); }
+.continue-title { flex: 1; font-size: 17px; font-weight: 900; }
+.continue-arrow { font-size: 16px; color: var(--accent2); }
+
+#tutorial { z-index: 60; }

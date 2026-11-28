@@ -32,12 +32,29 @@
     </div>
   </section>
 
+  <!-- شرح أول مرة -->
+  <div id="tutorial" class="overlay hidden">
+    <div class="panel tut-panel">
+      <div id="tut-icon" class="tut-icon">🎵</div>
+      <h2 id="tut-title">إزاي تلعب؟</h2>
+      <p id="tut-text">النغمات بتنزل في ٤ مسارات ناحية خط الضربة. اضغط على المسار لحظة ما النغمة توصل للخط.</p>
+      <div id="tut-dots" class="tut-dots"></div>
+      <button id="tut-next" class="btn btn-primary btn-big">يلا نبدأ</button>
+      <button id="tut-skip" class="btn btn-ghost">تخطّي الشرح</button>
+    </div>
+  </div>
+
   <!-- القائمة الرئيسية -->
   <section id="screen-home" class="screen">
     <header class="home-header">
       <h1 class="logo small">إيقاع</h1>
       <div class="home-stats" id="home-stats"></div>
     </header>
+    <button id="btn-continue" class="continue-card hidden">
+      <span class="continue-label">كمّل من هنا</span>
+      <span id="continue-title" class="continue-title">المستوى الأول</span>
+      <span class="continue-arrow">▶</span>
+    </button>
     <nav class="home-menu">
       <button class="menu-card" data-go="levels">
         <span class="menu-icon">🎵</span>
@@ -76,7 +93,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.0</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.1</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
