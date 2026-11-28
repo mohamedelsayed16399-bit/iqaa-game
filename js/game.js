@@ -9,6 +9,7 @@
   };
   const WINDOWS = { perfect: 0.07, good: 0.14, ok: 0.21 };
   const JUDGE_TEXT = { perfect: 'مثالية!', good: 'جيدة', ok: 'مقبولة', miss: 'فائتة' };
+  const LANE_SHAPES = ['●', '■', '▲', '◆'];
   const SCORES = { perfect: 300, good: 150, ok: 60 };
 
   const Game = {
@@ -130,6 +131,7 @@
       this.activeHolds = [null, null, null, null];
       this.pointerLanes = {};
       this.palette = SKINS[(IQAA.Store.get().settings.skin)] || SKINS.classic;
+      this.laneShapes = !!IQAA.Store.get().settings.laneShapes;
       this.approach = config.approach || Math.max(1.0, 1.7 - (this.song.bpm - 90) / 100);
       const spd = IQAA.Store.get().settings.speed;
       if (spd === 'slow') this.approach *= 1.25;
@@ -478,6 +480,13 @@
         ctx.lineWidth = 3;
         ctx.globalAlpha = 0.85;
         ctx.stroke();
+        if (this.laneShapes) {
+          ctx.fillStyle = this.palette[i];
+          ctx.font = 'bold ' + Math.round(Math.min(laneW * 0.22, 26)) + 'px Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(LANE_SHAPES[i], laneW * i + laneW / 2, hitY);
+        }
         ctx.globalAlpha = 1;
       }
 
@@ -526,10 +535,18 @@
           ctx.fillStyle = this.palette[n.lane];
           ctx.fill();
           ctx.shadowBlur = 0;
-          ctx.beginPath();
-          ctx.arc(x, isActiveHold ? hitY : headY, r * 0.55, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.fill();
+          if (this.laneShapes) {
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.font = 'bold ' + Math.round(r * 1.1) + 'px Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(LANE_SHAPES[n.lane], x, isActiveHold ? hitY : headY);
+          } else {
+            ctx.beginPath();
+            ctx.arc(x, isActiveHold ? hitY : headY, r * 0.55, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.fill();
+          }
           /* قوس تقدم الهولد */
           if (isActiveHold && n.holding) {
             const frac = Math.max(0, Math.min(1, (st - n.t) / n.len));
@@ -550,10 +567,18 @@
           ctx.fillStyle = this.palette[n.lane];
           ctx.fill();
           ctx.shadowBlur = 0;
-          ctx.beginPath();
-          ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,255,255,0.85)';
-          ctx.fill();
+          if (this.laneShapes) {
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.font = 'bold ' + Math.round(r * 1.1) + 'px Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(LANE_SHAPES[n.lane], x, y);
+          } else {
+            ctx.beginPath();
+            ctx.arc(x, y, r * 0.55, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.fill();
+          }
         }
       }
 

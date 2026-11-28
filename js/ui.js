@@ -1385,6 +1385,14 @@
           this.toast(hard.checked ? 'وضع بلا رحمة شغال 💀 — أي Miss بتخسرك الجيم' : 'وضع بلا رحمة اتقفل — رجعنا للعادي');
         });
       }
+      const shapes = document.getElementById('set-shapes');
+      if (shapes) {
+        shapes.checked = !!s.laneShapes;
+        shapes.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ laneShapes: shapes.checked });
+          this.toast(shapes.checked ? 'كل مسار ليه شكل مميز دلوقتي 🔷' : 'رجعنا للألوان بس');
+        });
+      }
       speed.addEventListener('change', () => {
         IQAA.Store.updateSettings({ speed: speed.value });
         this.toast('اتحفظت السرعة ✅');
