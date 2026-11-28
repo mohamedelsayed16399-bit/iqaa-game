@@ -2,7 +2,11 @@
 (function () {
   'use strict';
 
-  const LANE_COLORS = ['#ff3d8a', '#ffc93d', '#3dffa0', '#28e0ff'];
+  const SKINS = {
+    classic: ['#ff3d8a', '#ffc93d', '#3dffa0', '#28e0ff'],
+    sunset: ['#ff6b3d', '#ffb03d', '#ff3d5e', '#c93dff'],
+    candy: ['#7d5cff', '#ff7ad9', '#5cc8ff', '#ffd95c']
+  };
   const WINDOWS = { perfect: 0.07, good: 0.14, ok: 0.21 };
   const JUDGE_TEXT = { perfect: 'مثالية!', good: 'جيدة', ok: 'مقبولة', miss: 'فائتة' };
   const SCORES = { perfect: 300, good: 150, ok: 60 };
@@ -113,6 +117,7 @@
       this.laneFlash = [0, 0, 0, 0];
       this.activeHolds = [null, null, null, null];
       this.pointerLanes = {};
+      this.palette = SKINS[(IQAA.Store.get().settings.skin)] || SKINS.classic;
       this.approach = config.approach || Math.max(1.0, 1.7 - (this.song.bpm - 90) / 100);
       const spd = IQAA.Store.get().settings.speed;
       if (spd === 'slow') this.approach *= 1.25;
@@ -298,7 +303,7 @@
         this.particles.push({
           x: cx, y: cy,
           vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60,
-          life: 1, color: LANE_COLORS[lane],
+          life: 1, color: this.palette[lane],
           size: 2 + Math.random() * 4
         });
       }
@@ -411,7 +416,7 @@
       /* خطوط المسارات */
       for (let i = 0; i < 4; i++) {
         if (this.laneFlash[i] > 0) {
-          ctx.fillStyle = LANE_COLORS[i] + Math.round(this.laneFlash[i] * 40).toString(16).padStart(2, '0');
+          ctx.fillStyle = this.palette[i] + Math.round(this.laneFlash[i] * 40).toString(16).padStart(2, '0');
           ctx.fillRect(i * laneW, 0, laneW, H);
         }
         ctx.strokeStyle = 'rgba(255,255,255,0.07)';
@@ -428,7 +433,7 @@
       for (let i = 0; i < 4; i++) {
         ctx.beginPath();
         ctx.arc(laneW * i + laneW / 2, hitY, Math.min(laneW * 0.22, 26), 0, Math.PI * 2);
-        ctx.strokeStyle = LANE_COLORS[i];
+        ctx.strokeStyle = this.palette[i];
         ctx.lineWidth = 3;
         ctx.globalAlpha = 0.85;
         ctx.stroke();
@@ -456,18 +461,18 @@
             headY = this.noteY(n.t, st, hitY);
           }
           tailY = Math.min(H + 30, this.noteY(n.t + n.len, st, hitY));
-          ctx.fillStyle = LANE_COLORS[n.lane] + '55';
+          ctx.fillStyle = this.palette[n.lane] + '55';
           const bw = r * 0.9;
           ctx.fillRect(x - bw / 2, headY, bw, Math.max(0, tailY - headY));
-          ctx.strokeStyle = LANE_COLORS[n.lane];
+          ctx.strokeStyle = this.palette[n.lane];
           ctx.lineWidth = 2;
           ctx.strokeRect(x - bw / 2, headY, bw, Math.max(0, tailY - headY));
           /* رأس النغمة */
-          ctx.shadowColor = LANE_COLORS[n.lane];
+          ctx.shadowColor = this.palette[n.lane];
           ctx.shadowBlur = 14;
           ctx.beginPath();
           ctx.arc(x, isActiveHold ? hitY : headY, r, 0, Math.PI * 2);
-          ctx.fillStyle = LANE_COLORS[n.lane];
+          ctx.fillStyle = this.palette[n.lane];
           ctx.fill();
           ctx.shadowBlur = 0;
           ctx.beginPath();
@@ -477,11 +482,11 @@
         } else {
           const y = this.noteY(n.t, st, hitY);
           if (y < -30) continue;
-          ctx.shadowColor = LANE_COLORS[n.lane];
+          ctx.shadowColor = this.palette[n.lane];
           ctx.shadowBlur = 14;
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.fillStyle = LANE_COLORS[n.lane];
+          ctx.fillStyle = this.palette[n.lane];
           ctx.fill();
           ctx.shadowBlur = 0;
           ctx.beginPath();

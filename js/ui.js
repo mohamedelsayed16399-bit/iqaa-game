@@ -656,6 +656,14 @@
       const flash = document.getElementById('set-flash');
       const speed = document.getElementById('set-speed');
       speed.value = s.speed || 'normal';
+      const skin = document.getElementById('set-skin');
+      if (skin) {
+        skin.value = s.skin || 'classic';
+        skin.addEventListener('change', () => {
+          IQAA.Store.updateSettings({ skin: skin.value });
+          this.toast('ألوان النغمات اتغيّرت 🎨 — هتظهر في الليال الجاي');
+        });
+      }
       vol.value = Math.round(s.volume * 100);
       off.value = s.offset;
       offVal.textContent = this.arNum(s.offset);
