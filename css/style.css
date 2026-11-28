@@ -318,7 +318,7 @@ html, body {
 .maker-saved-title { margin: 4px 0 8px; font-size: 16px; color: var(--muted); }
 .maker-saved { display: flex; flex-direction: column; gap: 8px; padding-bottom: 24px; }
 .saved-beat {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   background: var(--card); border: 1px solid rgba(255,255,255,.09);
   border-radius: 12px; padding: 10px 12px;
 }

@@ -42,7 +42,8 @@
         playAsGame: document.getElementById('maker-play-as-game'),
         saved: document.getElementById('maker-saved'),
         stepsBtn: document.getElementById('maker-steps'),
-        preset: document.getElementById('maker-preset')
+        preset: document.getElementById('maker-preset'),
+        importBtn: document.getElementById('maker-import')
       };
       this.emptyGrid();
       this.buildGrid();
@@ -116,6 +117,7 @@
 
     bind() {
       this.els.play.addEventListener('click', () => this.togglePlay());
+      if (this.els.importBtn) this.els.importBtn.addEventListener('click', () => this.importCode());
       this.els.tempo.addEventListener('input', () => {
         this.els.tempoVal.textContent = IQAA.UI.arNum(+this.els.tempo.value);
       });
@@ -330,6 +332,59 @@
       IQAA.UI.toast('اتحفظ ✅');
     },
 
+      /* أكواد المشاركة: إيقاع ← نص قصير يتبعت لأي حد */
+    encodeBeat(b) {
+      const payload = {
+        v: 2, n: b.name, b: b.bpm, s: b.scale, st: b.steps || 16,
+        g: (b.grid || []).map(row => row.reduce((acc, c) => acc * 2 + (c ? 1 : 0), 0).toString(36))
+      };
+      const json = JSON.stringify(payload);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return 'IQ1' + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    },
+
+    decodeCode(code) {
+      const clean = String(code || '').trim().replace(/\s+/g, '');
+      if (!/^IQ1[A-Za-z0-9_-]+$/.test(clean)) return null;
+      try {
+        let b64 = clean.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const payload = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        const st = payload.st === 32 ? 32 : 16;
+        if (!Array.isArray(payload.g) || payload.g.length !== ROWS.length) return null;
+        const grid = payload.g.map(row => {
+          if (typeof row !== 'string' || !/^[0-9a-z]+$/.test(row)) throw new Error('bad row');
+          const bits = parseInt(row, 36).toString(2).padStart(st, '0');
+          if (bits.length !== st) throw new Error('bad width');
+          return bits.split('').map(c => c === '1');
+        });
+        const bpm = Math.max(60, Math.min(180, Math.round(+payload.b || 100)));
+        const scale = IQAA.SCALES[payload.s] ? payload.s : 'hijaz';
+        const name = String(payload.n || 'إيقاع مستورد').slice(0, 40);
+        return { id: 'beat-' + Date.now(), name, bpm, scale, steps: st, grid, created: Date.now() };
+      } catch (e) { return null; }
+    },
+
+    shareCode(b) {
+      const code = this.encodeBeat(b);
+      const done = () => IQAA.UI.toast('الكود اتنسخ — ابعته لأي حد يلعب إيقاعك 📋', 3000);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(() => prompt('انسخ الكود ده:', code));
+      } else {
+        prompt('انسخ الكود ده:', code);
+      }
+    },
+
+    importCode() {
+      const code = prompt('الصق كود الإيقاع هنا:');
+      if (code === null) return;
+      const beat = this.decodeCode(code);
+      if (!beat) { IQAA.UI.toast('الكود مش مظبوط — اتأكد إنك نسخته كله ❌', 3000); return; }
+      IQAA.Store.addBeat(beat);
+      this.renderSaved();
+      IQAA.UI.toast('إيقاع «' + beat.name + '» اتضاف ✅', 2600);
+    },
+
     renderSaved() {
       const wrap = this.els.saved;
       const beats = IQAA.Store.get().beats;
@@ -377,7 +432,12 @@
             this.renderSaved();
           }
         });
+        const btnCode = document.createElement('button');
+        btnCode.className = 'btn btn-ghost';
+        btnCode.textContent = '📋 كود';
+        btnCode.addEventListener('click', () => this.shareCode(b));
         el.appendChild(info);
+        el.appendChild(btnCode);
         el.appendChild(btnLoad);
         el.appendChild(btnPlay);
         el.appendChild(btnDel);
