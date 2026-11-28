@@ -14,6 +14,7 @@
 
   const Maker = {
     grid: [],        /* rows x steps booleans */
+    steps: 16,       /* ١٦ أو ٣٢ خطوة */
     playing: false,
     timer: null,
     step: 0,
@@ -31,7 +32,8 @@
         clear: document.getElementById('maker-clear'),
         save: document.getElementById('maker-save'),
         playAsGame: document.getElementById('maker-play-as-game'),
-        saved: document.getElementById('maker-saved')
+        saved: document.getElementById('maker-saved'),
+        stepsBtn: document.getElementById('maker-steps')
       };
       this.emptyGrid();
       this.buildGrid();
@@ -40,7 +42,21 @@
     },
 
     emptyGrid() {
-      this.grid = ROWS.map(() => new Array(STEPS).fill(false));
+      this.grid = ROWS.map(() => new Array(this.steps).fill(false));
+    },
+
+    setSteps(n) {
+      if (this.playing) this.stop();
+      this.steps = n;
+      /* احتفظ بالموجود */
+      this.grid = ROWS.map((row, r) => {
+        const old = this.grid[r] || [];
+        const arr = new Array(n).fill(false);
+        for (let i = 0; i < Math.min(old.length, n); i++) arr[i] = old[i];
+        return arr;
+      });
+      this.buildGrid();
+      this.els.stepsBtn.textContent = IQAA.UI.arNum(n) + ' خطوة';
     },
 
     buildGrid() {
@@ -55,7 +71,7 @@
         label.textContent = row.label;
         rowEl.appendChild(label);
         const rowCells = [];
-        for (let s = 0; s < STEPS; s++) {
+        for (let s = 0; s < this.steps; s++) {
           const c = document.createElement('button');
           c.className = 'maker-cell r' + r + (s % 4 === 0 ? ' beat-4' : '');
           c.setAttribute('aria-label', row.label + ' ' + (s + 1));
@@ -82,6 +98,9 @@
         this.emptyGrid();
         this.refreshGrid();
       });
+      this.els.stepsBtn.addEventListener('click', () => {
+        this.setSteps(this.steps === 16 ? 32 : 16);
+      });
       this.els.save.addEventListener('click', () => this.saveBeat());
       this.els.playAsGame.addEventListener('click', () => {
         if (!this.hasAnyCell()) { IQAA.UI.toast('ركّب إيقاع الأول — دوس على المربعات'); return; }
@@ -93,7 +112,7 @@
 
     refreshGrid() {
       for (let r = 0; r < ROWS.length; r++)
-        for (let s = 0; s < STEPS; s++)
+        for (let s = 0; s < this.steps; s++)
           this.cells[r][s].classList.toggle('on', this.grid[r][s]);
     },
 
@@ -153,7 +172,7 @@
         /* إضاءة العمود */
         const delay = Math.max(0, (t - IQAA.Audio.now()) * 1000);
         setTimeout(() => this.lightColumn(s), delay);
-        this.step = (this.step + 1) % STEPS;
+        this.step = (this.step + 1) % this.steps;
         this.nextTime += this.stepDur();
       }
     },
@@ -186,7 +205,7 @@
     lightColumn(s) {
       if (!this.playing) return;
       for (let r = 0; r < ROWS.length; r++) {
-        for (let i = 0; i < STEPS; i++) {
+        for (let i = 0; i < this.steps; i++) {
           this.cells[r][i].classList.toggle('playing', i === s);
         }
       }
@@ -204,16 +223,17 @@
       const bpm = savedBeat ? savedBeat.bpm : this.tempo();
       const scaleKey = savedBeat ? savedBeat.scale : this.els.scale.value;
       const grid = savedBeat ? savedBeat.grid : this.grid;
+      const steps = savedBeat ? (savedBeat.steps || 16) : this.steps;
       const stepDur = (60 / bpm) / 4;
       const scale = IQAA.SCALES[scaleKey].degrees;
-      const repeats = 12;
+      const repeats = steps === 16 ? 12 : 6;
       const events = [];
       const notes = [];
       const rnd = IQAA.mulberry32(4242);
 
       for (let rep = 0; rep < repeats; rep++) {
-        for (let s = 0; s < STEPS; s++) {
-          const t = (rep * STEPS + s) * stepDur;
+        for (let s = 0; s < steps; s++) {
+          const t = (rep * steps + s) * stepDur;
           for (let r = 0; r < ROWS.length; r++) {
             if (!grid[r][s]) continue;
             switch (ROWS[r].key) {
@@ -255,7 +275,7 @@
       }
       return {
         bpm, title,
-        duration: repeats * STEPS * stepDur,
+        duration: repeats * steps * stepDur,
         events: events.sort((a, b) => a.t - b.t),
         notes: clean
       };
@@ -271,6 +291,7 @@
         name: name.trim() || ('إيقاعي ' + n),
         bpm: this.tempo(),
         scale: this.els.scale.value,
+        steps: this.steps,
         grid: this.grid.map(row => row.slice()),
         created: Date.now()
       };
@@ -301,10 +322,12 @@
         btnLoad.textContent = 'فتح';
         btnLoad.addEventListener('click', () => {
           this.stop();
+          const bsteps = b.steps || 16;
           this.grid = b.grid.map(row => row.slice());
           this.els.tempo.value = b.bpm;
           this.els.tempoVal.textContent = IQAA.UI.arNum(b.bpm);
           this.els.scale.value = b.scale;
+          if (bsteps !== this.steps) { this.setSteps(bsteps); this.grid = b.grid.map(row => row.slice()); }
           this.refreshGrid();
           IQAA.UI.toast('اتفتح — عدّل براحتك');
         });

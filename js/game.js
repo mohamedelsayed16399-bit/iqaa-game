@@ -113,6 +113,10 @@
       this.activeHolds = [null, null, null, null];
       this.pointerLanes = {};
       this.approach = config.approach || Math.max(1.0, 1.7 - (this.song.bpm - 90) / 100);
+      this.chunkMarks = this.song.chunkMarks || null;
+      this.curBpm = 0;
+      const bpmEl = document.getElementById('hud-bpm');
+      bpmEl.classList.toggle('hidden', !this.chunkMarks);
       IQAA.Audio.init();
       IQAA.Audio.setVolume(IQAA.Store.get().settings.volume);
       this.resize();
@@ -266,6 +270,15 @@
 
       if (!this.paused && !this.finished) {
         const st = this.songTime();
+        /* عدّاد السرعة في بلا نهاية */
+        if (this.chunkMarks) {
+          let b = this.chunkMarks[0].bpm;
+          for (const m of this.chunkMarks) { if (st >= m.start) b = m.bpm; else break; }
+          if (b !== this.curBpm) {
+            this.curBpm = b;
+            document.getElementById('hud-bpm').textContent = '⚡ ' + IQAA.UI.arNum(b) + ' BPM';
+          }
+        }
         /* فوّت النغمات اللي عدت */
         while (this.noteIdx < this.notes.length) {
           const n = this.notes[this.noteIdx];

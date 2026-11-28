@@ -71,7 +71,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">1.2</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">1.3</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -98,6 +98,7 @@
           <div class="hud-label">كومبو</div>
         </div>
         <div class="hud-energy"><div id="hud-energy-fill"></div></div>
+        <div id="hud-bpm" class="hud-bpm hidden"></div>
       </div>
       <button id="btn-pause" class="btn btn-pause" aria-label="إيقاف مؤقت">⏸</button>
     </div>
@@ -126,6 +127,7 @@
         <div class="res-item"><span class="res-label">أفضل نتيجة</span><span id="res-best" class="res-value">٠</span></div>
       </div>
       <div id="results-breakdown" class="breakdown"></div>
+      <div id="res-xp" class="res-xp hidden"></div>
       <div id="results-newbest" class="newbest hidden">🎉 رقم قياسي جديد!</div>
       <div id="results-fullcombo" class="newbest hidden">🔥 كومبو كامل من غير ولا غلطة!</div>
       <div class="results-actions">
@@ -160,6 +162,7 @@
         </select>
       </label>
       <button id="maker-clear" class="btn btn-ghost">مسح</button>
+      <button id="maker-steps" class="btn btn-ghost">١٦ خطوة</button>
     </div>
     <div id="maker-grid" class="maker-grid"></div>
     <div class="maker-actions">

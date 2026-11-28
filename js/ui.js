@@ -37,6 +37,23 @@
     if ((d.holdCount || 0) >= 10) tryUnlock('hold-10');
   }
 
+  /* ---------- الرتب ---------- */
+  const RANKS = [
+    { xp: 0,     name: 'مبتدئ' },
+    { xp: 2000,  name: 'موهوب' },
+    { xp: 6000,  name: 'محترف' },
+    { xp: 15000, name: 'نجم' },
+    { xp: 40000, name: 'أسطورة الإيقاع' }
+  ];
+  function rankFor(xp) {
+    let cur = RANKS[0], next = null;
+    for (let i = 0; i < RANKS.length; i++) {
+      if (xp >= RANKS[i].xp) cur = RANKS[i];
+      else { next = RANKS[i]; break; }
+    }
+    return { cur, next };
+  }
+
   const UI = {
     screens: {},
 
@@ -118,11 +135,12 @@
     renderHomeStats() {
       const d = IQAA.Store.get();
       const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
+      const { cur, next } = rankFor(d.xp || 0);
       const el = document.getElementById('home-stats');
       el.innerHTML =
-        '⭐ ' + this.arNum(stars) + ' نجمة<br>' +
-        '🎮 لعبت ' + this.arNum(d.totalPlays) + ' مرة' +
-        (d.endlessBest ? '<br>♾️ رقمك في بلا نهاية: ' + this.arNum(d.endlessBest) : '');
+        '🏅 ' + cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '') + '<br>' +
+        '⭐ ' + this.arNum(stars) + ' نجمة · 🎮 ' + this.arNum(d.totalPlays) + ' لعبة' +
+        (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '');
     },
 
     renderLevels() {
@@ -190,17 +208,18 @@
     },
 
     buildEndlessSong() {
-      const events = [], notes = [];
+      const events = [], notes = [], chunkMarks = [];
       let offset = 0;
       let bpm = 100;
       for (let c = 0; c < 40; c++) {
         if (c > 0 && c % 4 === 0) bpm = Math.min(180, bpm + 8);
         const chunk = IQAA.generateEndlessChunk(c, bpm);
+        chunkMarks.push({ start: offset, bpm });
         for (const ev of chunk.song.events) events.push({ ...ev, t: ev.t + offset });
         for (const n of chunk.song.notes) notes.push({ ...n, t: n.t + offset });
         offset += chunk.song.duration;
       }
-      return { bpm: 120, duration: offset, events, notes, endless: true };
+      return { bpm: 120, duration: offset, events, notes, endless: true, chunkMarks };
     },
 
     launch(config) {
@@ -267,6 +286,17 @@
         '<span>جيدة <b>' + this.arNum(result.counts.good) + '</b></span>' +
         '<span>مقبولة <b>' + this.arNum(result.counts.ok) + '</b></span>' +
         '<span>فائتة <b>' + this.arNum(result.counts.miss) + '</b></span>';
+      /* خبرة */
+      const xpGain = Math.round(result.score / 10);
+      const oldXp = IQAA.Store.get().xp || 0;
+      const newXp = IQAA.Store.addXp(xpGain);
+      const rOld = rankFor(oldXp), rNew = rankFor(newXp);
+      const xpEl = document.getElementById('res-xp');
+      xpEl.textContent = '+' + this.arNum(xpGain) + ' خبرة';
+      if (rNew.cur.name !== rOld.cur.name) {
+        xpEl.textContent += ' — رتبة جديدة: ' + rNew.cur.name + ' 🏅';
+      }
+      xpEl.classList.remove('hidden');
       document.getElementById('results-newbest').classList.toggle('hidden', !newBest);
       document.getElementById('results-fullcombo').classList.toggle('hidden', !result.fullCombo);
       this._lastResult = { result, config };

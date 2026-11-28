@@ -11,7 +11,8 @@
     endlessBest: 0,
     totalPlays: 0,
     ach: {},          /* الإنجازات المفتوحة */
-    holdCount: 0      /* عدد النغمات المطولة المكتملة */
+    holdCount: 0,     /* عدد النغمات المطولة المكتملة */
+    xp: 0             /* نقاط الخبرة */
   };
 
   let data = null;
@@ -85,6 +86,12 @@
       d.holdCount = (d.holdCount || 0) + n;
       save();
       return d.holdCount;
+    },
+    addXp(n) {
+      const d = load();
+      d.xp = (d.xp || 0) + Math.round(n);
+      save();
+      return d.xp;
     }
   };
 })();
