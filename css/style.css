@@ -587,3 +587,6 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
   align-self: center;
 }
 .maker-metro { margin: 0 6px; font-size: .85rem; }
+
+/* عداد نجوم شاشة المستويات */
+.levels-stars { font-size: .85rem; color: #ffd98a; font-weight: 700; align-self: center; }

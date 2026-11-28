@@ -183,8 +183,15 @@
       grid.innerHTML = '';
       let done = 0;
       const starsTot = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
-      for (const a of ACHIEVEMENTS) {
+      /* المقفلة الأقرب للفتح تيجي الأول */
+      const sorted = ACHIEVEMENTS.map(a => {
         const has = !!d.ach[a.id];
+        const pr = has ? null : achProgress(a.id, d, starsTot);
+        const pct = pr ? Math.min(pr[0], pr[1]) / pr[1] : -1;
+        return { a, has, pct };
+      }).sort((x, y) => (x.has === y.has ? y.pct - x.pct : (x.has ? -1 : 1)));
+      for (const item of sorted) {
+        const a = item.a, has = item.has;
         if (has) done++;
         const el = document.createElement('div');
         el.className = 'ach-card' + (has ? ' unlocked' : '');
@@ -312,6 +319,11 @@
     renderLevels() {
       const grid = document.getElementById('levels-grid');
       const d = IQAA.Store.get();
+      const starsEl = document.getElementById('levels-stars');
+      if (starsEl) {
+        const tot = Object.values(d.bests).reduce((sm, b) => sm + (b.stars || 0), 0);
+        starsEl.textContent = '⭐ ' + this.arNum(tot) + ' / ' + this.arNum(IQAA.LEVELS.length * 3);
+      }
       const hideDone = !!d.settings.hideDone;
       grid.innerHTML = '';
       IQAA.LEVELS.forEach((lv, i) => {
