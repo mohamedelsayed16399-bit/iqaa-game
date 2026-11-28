@@ -17,7 +17,8 @@
     notesTotal: 0,    /* إجمالي النغمات اللي اتعرضت */
     bestComboEver: 0, /* أطول كومبو على الإطلاق */
     dailyStreak: 0,   /* أيام ورا بعض في تحدي اليوم */
-    lastDaily: null   /* تاريخ آخر تحدي (yyyy-mm-dd) */
+    lastDaily: null,  /* تاريخ آخر تحدي (yyyy-mm-dd) */
+    firstPlayedAt: null /* أول مرة لعب */
   };
 
   let data = null;

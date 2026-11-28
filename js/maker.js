@@ -186,6 +186,15 @@
         this.setSteps(this.steps === 16 ? 32 : 16);
       });
       if (this.els.randomBtn) this.els.randomBtn.addEventListener('click', () => this.randomize());
+      /* مسطرة المسافة = تشغيل/إيقاف المعاينة */
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== ' ' || e.repeat) return;
+        if (!IQAA.UI.screens.maker.classList.contains('active')) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        e.preventDefault();
+        this.togglePlay();
+      });
       this.els.preset.addEventListener('change', () => {
         if (this.els.preset.value) this.applyPreset(this.els.preset.value);
         this.els.preset.value = '';

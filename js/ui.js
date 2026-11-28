@@ -282,7 +282,8 @@
         ['🤝', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
         ['♾️', 'بلا نهاية', this.arNum(d.endlessBest || 0)],
         ['🌊', 'أبعد موجة', this.arNum(d.endlessWave || 0)],
-        ['🗓️', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام']
+        ['🗓️', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام'],
+        ['📅', 'بتلعب من', d.firstPlayedAt ? this.relTime(d.firstPlayedAt) : '—']
       ];
       const grid = document.getElementById('prof-grid');
       grid.innerHTML = items.map(it =>
@@ -412,6 +413,7 @@
 
     showResults(result, config) {
       const d = IQAA.Store.get();
+      if (!d.firstPlayedAt) d.firstPlayedAt = Date.now();
       d.lastPlayedAt = Date.now();
       IQAA.Store.save();
       let newBest = false;
