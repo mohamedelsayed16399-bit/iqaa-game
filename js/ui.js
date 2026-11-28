@@ -879,6 +879,27 @@
         IQAA.Store.updateSettings({ speed: speed.value });
         this.toast('اتحفظت السرعة ✅');
       });
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const code = IQAA.Store.exportData();
+        const done = () => this.toast('كود النسخة الاحتياطية اتنسخ 📤 — خزّنه في مكان آمن');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done).catch(() => prompt('انسخ الكود ده وخزّنه:', code));
+        } else {
+          prompt('انسخ الكود ده وخزّنه:', code);
+        }
+      });
+      document.getElementById('btn-import').addEventListener('click', () => {
+        const code = prompt('الصق كود النسخة الاحتياطية هنا — هيستبدل تقدمك الحالي:');
+        if (code === null) return;
+        try {
+          IQAA.Store.importData(code);
+          this.toast('النسخة الاحتياطية رجعت ✅');
+          this.renderHomeStats();
+          setTimeout(() => location.reload(), 800);
+        } catch (err) {
+          this.toast('الكود ده مش نسخة احتياطية صالحة ❌', 3000);
+        }
+      });
       document.getElementById('btn-reset-data').addEventListener('click', () => {
         if (confirm('متأكد؟ كل تقدمك وإيقاعاتك المحفوظة هتتمسح.')) {
           IQAA.Store.resetAll();

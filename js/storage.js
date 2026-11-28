@@ -112,6 +112,17 @@
       save();
     },
     /* سلسلة تحدي اليوم: يوم ورا يوم */
+    /* نسخة احتياطية: تصدير/استيراد كل التقدم ككود */
+    exportData() {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(load()))));
+    },
+    importData(code) {
+      const obj = JSON.parse(decodeURIComponent(escape(atob(String(code).trim()))));
+      if (!obj || typeof obj !== 'object' || !obj.settings || !obj.bests) throw new Error('كود مش صالح');
+      data = Object.assign({}, defaults, obj);
+      data.settings = Object.assign({}, defaults.settings, obj.settings || {});
+      save();
+    },
     touchDaily(todayStr) {
       const d = load();
       if (d.lastDaily === todayStr) return { streak: d.dailyStreak || 0, isNew: false };
