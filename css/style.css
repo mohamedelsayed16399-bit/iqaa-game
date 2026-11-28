@@ -578,3 +578,12 @@ body.big-text .level-meta, body.big-text .hint-small { font-size: .95em; }
   margin: 2px 0 6px;
   line-height: 1.5;
 }
+
+/* دقة حية في اللعب */
+.hud-acc {
+  font-size: .8rem;
+  color: #ffd98a;
+  font-weight: 700;
+  align-self: center;
+}
+.maker-metro { margin: 0 6px; font-size: .85rem; }

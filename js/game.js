@@ -548,6 +548,16 @@
 
     updateHUD() {
       this.els.score.textContent = IQAA.UI.arNum(this.score);
+      /* دقة حية */
+      const accEl = document.getElementById('hud-acc');
+      if (accEl) {
+        const tot = this.counts.perfect + this.counts.good + this.counts.ok + this.counts.miss;
+        if (tot >= 4) {
+          const w = this.counts.perfect + this.counts.good * 0.65 + this.counts.ok * 0.3;
+          accEl.textContent = '🎯 ' + IQAA.UI.arNum(Math.round(w / tot * 100)) + '٪';
+          accEl.classList.remove('hidden');
+        }
+      }
       this.els.combo.textContent = IQAA.UI.arNum(this.combo);
       this.els.energy.style.width = Math.max(0, this.energy) + '%';
       if (this.bestTarget && !this.bestBeaten && this.score > this.bestTarget) {

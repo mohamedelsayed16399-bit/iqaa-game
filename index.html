@@ -94,7 +94,7 @@
       </button>
     </nav>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.24</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.25</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -134,6 +134,7 @@
           <div class="hud-label">كومبو</div>
         </div>
         <div class="hud-energy"><div id="hud-energy-fill"></div></div>
+        <div id="hud-acc" class="hud-acc hidden"></div>
         <div id="hud-bpm" class="hud-bpm hidden"></div>
         <div id="hud-best" class="hud-best hidden"></div>
       </div>
@@ -214,6 +215,10 @@
       <button id="maker-clear" class="btn btn-ghost">مسح</button>
       <button id="maker-steps" class="btn btn-ghost">١٦ خطوة</button>
       <button id="maker-random" class="btn btn-ghost">🎲 عشوائي</button>
+      <label class="practice-toggle maker-metro">
+        <input type="checkbox" id="maker-metro">
+        <span>🥁 ميترونوم</span>
+      </label>
       <select id="maker-preset" class="maker-preset">
         <option value="">نمط جاهز…</option>
         <option value="maqsum">مقسوم</option>

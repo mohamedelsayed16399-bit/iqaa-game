@@ -44,7 +44,8 @@
         stepsBtn: document.getElementById('maker-steps'),
         preset: document.getElementById('maker-preset'),
         importBtn: document.getElementById('maker-import'),
-        randomBtn: document.getElementById('maker-random')
+        randomBtn: document.getElementById('maker-random'),
+        metro: document.getElementById('maker-metro')
       };
       this.emptyGrid();
       this.loadDraft();
@@ -266,6 +267,10 @@
         const t = this.nextTime;
         for (let r = 0; r < ROWS.length; r++) {
           if (this.grid[r][s]) this.playCellAt(r, s, t);
+        }
+        /* ميترونوم: طقّة على كل نبضة، أعلى على أول النبضات */
+        if (this.els.metro && this.els.metro.checked && s % 4 === 0) {
+          IQAA.Audio.hat(t, s === 0 || s % 8 === 0, s % 8 === 0 ? 0.7 : 0.45);
         }
         /* إضاءة العمود */
         const delay = Math.max(0, (t - IQAA.Audio.now()) * 1000);
