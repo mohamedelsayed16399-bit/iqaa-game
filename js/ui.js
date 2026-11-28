@@ -90,6 +90,7 @@
       });
       document.getElementById('btn-results-home').addEventListener('click', () => this.show('home'));
       document.getElementById('btn-share').addEventListener('click', () => this.shareResult());
+      document.getElementById('btn-share-card').addEventListener('click', () => this.shareCard());
       document.getElementById('btn-next-level').addEventListener('click', () => {
         if (lastConfig && lastConfig.levelIndex >= 0 && lastConfig.levelIndex + 1 < IQAA.LEVELS.length) {
           this.startLevel(lastConfig.levelIndex + 1);
@@ -413,6 +414,117 @@
       } else {
         this.toast(text, 5000);
       }
+    },
+
+    /* صورة النتيجة: كارت ١٠٨٠×١٠٨٠ يتشير أو يتنزّل */
+    buildScoreCard(result) {
+      const W = 1080, H = 1080;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+      const g = c.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#1a0d44'); g.addColorStop(0.55, '#0b0620'); g.addColorStop(1, '#2c0f3d');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const glow = (x, y, r, col) => {
+        const rg = c.createRadialGradient(x, y, 0, x, y, r);
+        rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = rg; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      };
+      glow(W * 0.88, 90, 540, 'rgba(255,61,138,0.38)');
+      glow(W * 0.08, H * 0.96, 580, 'rgba(40,224,255,0.26)');
+      c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 6;
+      c.strokeRect(26, 26, W - 52, H - 52);
+
+      c.textAlign = 'center'; c.direction = 'rtl';
+      c.fillStyle = '#f4f0ff'; c.font = '900 86px Cairo, Tahoma, sans-serif';
+      c.fillText('إيقاع', W / 2, 148);
+      c.fillStyle = '#a99fd6'; c.font = '600 30px Cairo, Tahoma, sans-serif';
+      c.fillText('لعبة الإيقاع العربية', W / 2, 232);
+
+      const gradeTxt = result.failed ? '✖' : String(result.grade || '');
+      c.font = '900 300px Cairo, Tahoma, sans-serif';
+      const gg = c.createLinearGradient(W / 2 - 220, 300, W / 2 + 220, 580);
+      gg.addColorStop(0, '#ffc93d'); gg.addColorStop(1, '#ff3d8a');
+      c.fillStyle = gg;
+      c.fillText(gradeTxt, W / 2, 560);
+
+      c.fillStyle = '#f4f0ff'; c.font = '800 50px Cairo, Tahoma, sans-serif';
+      const title = String(result.title || '');
+      c.fillText(title.length > 26 ? title.slice(0, 26) + '…' : title, W / 2, 646);
+
+      /* نجوم */
+      const stars = result.stars || 0;
+      c.font = '900 62px Cairo, Tahoma, sans-serif';
+      const starW = 70, totalW = starW * 3;
+      for (let i = 0; i < 3; i++) {
+        c.fillStyle = i < stars ? '#ffc93d' : 'rgba(255,255,255,0.16)';
+        c.fillText('★', W / 2 + totalW / 2 - starW * (i + 0.5), 720);
+      }
+
+      /* الأرقام */
+      const boxW = 280, boxH = 150, gap = 30;
+      const startX = W / 2 - (boxW * 3 + gap * 2) / 2;
+      const stats = [
+        ['النقاط', this.arNum(result.score || 0)],
+        ['الدقة', this.arNum(result.acc || 0) + '٪'],
+        ['أطول كومبو', this.arNum(result.maxCombo || 0)]
+      ];
+      stats.forEach((st, i) => {
+        const x = startX + i * (boxW + gap);
+        c.fillStyle = 'rgba(255,255,255,0.07)';
+        c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 2;
+        const r = 26;
+        c.beginPath();
+        c.moveTo(x + r, 800); c.lineTo(x + boxW - r, 800);
+        c.quadraticCurveTo(x + boxW, 800, x + boxW, 800 + r);
+        c.lineTo(x + boxW, 800 + boxH - r);
+        c.quadraticCurveTo(x + boxW, 800 + boxH, x + boxW - r, 800 + boxH);
+        c.lineTo(x + r, 800 + boxH);
+        c.quadraticCurveTo(x, 800 + boxH, x, 800 + boxH - r);
+        c.lineTo(x, 800 + r);
+        c.quadraticCurveTo(x, 800, x + r, 800);
+        c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#f4f0ff'; c.font = '900 54px Cairo, Tahoma, sans-serif';
+        c.fillText(st[1], x + boxW / 2, 880);
+        c.fillStyle = '#a99fd6'; c.font = '600 28px Cairo, Tahoma, sans-serif';
+        c.fillText(st[0], x + boxW / 2, 922);
+      });
+
+      c.fillStyle = 'rgba(255,255,255,0.55)'; c.font = '600 28px Cairo, Tahoma, sans-serif';
+      c.fillText('mohamedelsayed16399-bit.github.io/iqaa-game', W / 2, 1010);
+      return cv;
+    },
+
+    shareCard() {
+      if (!this._lastResult) return;
+      const { result } = this._lastResult;
+      const build = () => {
+        const cv = this.buildScoreCard(result);
+        const done = (blob) => {
+          if (!blob) { this.toast('مش قادر أعمل الصورة — جرب تاني', 3000); return; }
+          const file = new File([blob], 'iqaa-score.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], text: 'نتيجتي في إيقاع' }).catch(() => this.downloadBlob(blob));
+          } else {
+            this.downloadBlob(blob);
+          }
+        };
+        if (cv.toBlob) cv.toBlob(done, 'image/png');
+        else done(null);
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(build).catch(build);
+      else build();
+    },
+
+    downloadBlob(blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'iqaa-score.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+      this.toast('الصورة اتحمّلت — ابعتها لصحابك 🖼', 3000);
     },
 
     bindSettings() {
