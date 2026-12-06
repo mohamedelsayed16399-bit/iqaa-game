@@ -762,3 +762,10 @@ body.has-kbd .kbd-hint { display: block; }
 @media (max-width: 430px) {
   .maker-controls input[type=range] { height: 32px; }
 }
+
+/* v2.52: كسر الكومبو */
+.combo-break { position: absolute; top: 38%; left: 50%; transform: translateX(-50%); font-size: 1.5rem; font-weight: 900; color: #ff5d6c; text-shadow: 0 0 16px #ff2d4a88; pointer-events: none; z-index: 40; white-space: nowrap; animation: breakFall 1s ease-in forwards; }
+@keyframes breakFall { 0% { opacity: 0; transform: translate(-50%, -14px) scale(1.2); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 46px) scale(.9); } }
+#screen-game.break-flash { box-shadow: inset 0 0 70px 10px rgba(255,45,74,.55); animation: breakShake .4s linear; }
+@keyframes breakShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+body.reduce-motion .combo-break, body.reduce-motion #screen-game.break-flash { animation: none; }

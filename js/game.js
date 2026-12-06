@@ -239,6 +239,23 @@
       return this.player ? this.player.songTime() + off : -99;
     },
 
+    /* كسر كومبو طويل: صوت وومضة حمرا ونص بيقع */
+    comboBroken(lost) {
+      IQAA.Audio.sfxBreak();
+      const scr = document.getElementById('screen-game');
+      if (!scr) return;
+      const t = document.createElement('div');
+      t.className = 'combo-break';
+      t.textContent = 'اتكسر الكومبو ' + IQAA.UI.arNum(lost);
+      scr.appendChild(t);
+      setTimeout(() => t.remove(), 1000);
+      if (IQAA.Store.get().settings.flash) {
+        scr.classList.remove('break-flash'); void scr.offsetWidth; scr.classList.add('break-flash');
+        setTimeout(() => scr.classList.remove('break-flash'), 450);
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+      }
+    },
+
     laneDown(lane) {
       if (!this.running || this.paused || this.finished) return;
       const st = this.songTime();
@@ -385,6 +402,7 @@
             n.judged = true; n.result = 'miss';
             this.counts.miss++;
             this.laneMiss[n.lane]++;
+            if (this.combo >= 10) this.comboBroken(this.combo);
             this.combo = 0;
             this.energy -= this.config.practice ? 0 : (this.config.hardcore ? 100 : 8);
             this.showJudgment('miss');

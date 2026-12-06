@@ -236,6 +236,20 @@
       o.start(t); o.stop(t + 0.25);
     },
 
+    sfxBreak() {
+      if (!this.ctx) return;
+      const t = this.now() + 0.001;
+      [392, 330, 262, 196].forEach((f, i) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        const s = t + i * 0.06;
+        g.gain.setValueAtTime(0.16, s);
+        g.gain.exponentialRampToValueAtTime(0.001, s + 0.18);
+        o.connect(g); g.connect(this.sfxGain);
+        o.start(s); o.stop(s + 0.22);
+      });
+    },
+
     sfxCombo() {
       if (!this.ctx) return;
       const t0 = this.now() + 0.001;
