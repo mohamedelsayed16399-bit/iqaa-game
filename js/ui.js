@@ -353,6 +353,7 @@
         ['🎯', 'دقة عامة', this.arNum(acc) + '٪'],
         ['🎵', 'نغمات مضبوطة', this.arNum(d.notesHit || 0)],
         ['🔥', 'أطول كومبو', this.arNum(d.bestComboEver || 0)],
+        ['✨', 'أطول سلسلة ممتاز', this.arNum(d.bestPerfectStreak || 0)],
         ['⭐', 'نجوم', this.arNum(stars) + ' / ' + this.arNum(IQAA.LEVELS.length * 3)],
         ['🤝', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
         ['♾️', 'بلا نهاية', this.arNum(d.endlessBest || 0)],

@@ -292,6 +292,7 @@
         best.result = kind;
         if (kind === 'perfect') {
           this.pStreak = (this.pStreak || 0) + 1;
+          IQAA.Store.setPerfectStreak(this.pStreak);
           if (this.pStreak % 10 === 0) this.perfectStreakFx(this.pStreak);
         } else this.pStreak = 0;
         /* موجب = ضغط بدري، سالب = متأخر */

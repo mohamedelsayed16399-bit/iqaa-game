@@ -16,6 +16,7 @@
     notesHit: 0,      /* إجمالي النغمات المضبوطة */
     notesTotal: 0,    /* إجمالي النغمات اللي اتعرضت */
     bestComboEver: 0, /* أطول كومبو على الإطلاق */
+    bestPerfectStreak: 0, /* أطول سلسلة «ممتاز» ورا بعض */
     dailyStreak: 0,   /* أيام ورا بعض في تحدي اليوم */
     lastDaily: null,  /* تاريخ آخر تحدي (yyyy-mm-dd) */
     firstPlayedAt: null /* أول مرة لعب */
@@ -56,6 +57,12 @@
       const d = load();
       if (n > d.unlocked) { d.unlocked = n; save(); }
     },
+    setPerfectStreak(n) {
+      const d = load();
+      if (n > (d.bestPerfectStreak || 0)) { d.bestPerfectStreak = n; save(); return true; }
+      return false;
+    },
+
     setEndlessBest(score) {
       const d = load();
       if (score > d.endlessBest) { d.endlessBest = score; save(); return true; }
