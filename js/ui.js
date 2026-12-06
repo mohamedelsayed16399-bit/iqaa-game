@@ -1585,7 +1585,7 @@
         IQAA.Store.updateSettings({ speed: speed.value });
         this.toast('اتحفظت السرعة ✅');
       });
-      document.getElementById('btn-calibrate').addEventListener('click', () => this.startCalibration());
+      document.getElementById('btn-calibrate-auto').addEventListener('click', () => this.startCalibration());
       document.getElementById('calib-cancel').addEventListener('click', () => this.stopCalibration());
       document.getElementById('btn-export').addEventListener('click', () => {
         const code = IQAA.Store.exportData();
@@ -1616,7 +1616,7 @@
           IQAA.Maker.renderSaved();
         }
       });
-      document.getElementById('btn-calibrate').addEventListener('click', () => this.calibrate());
+      document.getElementById('btn-calibrate-timing').addEventListener('click', () => this.calibrate());
       document.getElementById('btn-tutorial').addEventListener('click', () => this.showTutorial());
     },
 
