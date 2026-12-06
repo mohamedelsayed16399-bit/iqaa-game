@@ -732,3 +732,33 @@ body.has-kbd .kbd-hint { display: block; }
   .levels-head .btn { flex: 1 1 100%; }
   .levels-head .lv-filter { flex: 1 1 100%; }
 }
+
+/* v2.50: شريط العنوان على الموبايل + شبكة صانع الإيقاع */
+@media (max-width: 430px) {
+  .bar { gap: 6px; }
+  .bar h2 { font-size: 17px; min-width: 0; }
+  .btn-back { font-size: 13px; padding: 7px 10px; }
+  .ach-count, .levels-stars { font-size: 12.5px; white-space: nowrap; }
+  /* ١٦ خطوة على ٣٢٠ بتخلي الخلية ١٣ بكسل — نكبر الخلية ونسيب الشبكة تتزحلق */
+  .maker-grid { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .maker-row { grid-template-columns: 44px repeat(16, 28px); gap: 3px; }
+  .maker-row-label { font-size: 10.5px; }
+  .maker-scroll-hint { display: block; }
+}
+.maker-scroll-hint { display: none; font-size: 11.5px; color: var(--muted); margin: -6px 0 8px; }
+
+/* v2.51: أهداف لمس مريحة على الموبايل (كانت ٢٥ و٢٠ بكسل) */
+@media (max-width: 430px) {
+  .filter-chip { min-height: 40px; display: inline-flex; align-items: center; padding: 8px 14px; font-size: .82rem; }
+  .checkbox-row { min-height: 44px; padding: 4px 0; }
+  .checkbox-row input, .practice-toggle input { width: 24px; height: 24px; }
+  .practice-toggle { min-height: 44px; }
+  .btn-back { min-height: 40px; display: inline-flex; align-items: center; }
+  .setting-row input[type=range] { height: 28px; }
+  .setting-row select, .maker-controls select { min-height: 40px; }
+  .maker-controls input[type=number], .maker-controls input[type=text] { min-height: 40px; font-size: 15px; }
+  .maker-controls input[type=checkbox] { width: 24px; height: 24px; }
+}
+@media (max-width: 430px) {
+  .maker-controls input[type=range] { height: 32px; }
+}
