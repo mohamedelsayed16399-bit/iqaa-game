@@ -120,6 +120,7 @@
       this.msIdx = 0;
       this.score = 0; this.combo = 0; this.maxCombo = 0;
       this.counts = { perfect: 0, good: 0, ok: 0, miss: 0 };
+      this.pStreak = 0;
       this.hitOffsets = [];
       this.laneHits = [0, 0, 0, 0];
       this.laneMiss = [0, 0, 0, 0];
@@ -239,6 +240,18 @@
       return this.player ? this.player.songTime() + off : -99;
     },
 
+    /* سلسلة «ممتاز» ورا بعض: كل ١٠ بيطلع ختم دهبي وصوت أحلى */
+    perfectStreakFx(n) {
+      IQAA.Audio.sfxPerfectStreak();
+      const scr = document.getElementById('screen-game');
+      if (!scr) return;
+      const t = document.createElement('div');
+      t.className = 'perfect-streak';
+      t.textContent = '✨ ' + IQAA.UI.arNum(n) + ' ممتاز ورا بعض';
+      scr.appendChild(t);
+      setTimeout(() => t.remove(), 1100);
+    },
+
     /* كسر كومبو طويل: صوت وومضة حمرا ونص بيقع */
     comboBroken(lost) {
       IQAA.Audio.sfxBreak();
@@ -277,6 +290,10 @@
         else if (bestDt <= WINDOWS.good) kind = 'good';
         else kind = 'ok';
         best.result = kind;
+        if (kind === 'perfect') {
+          this.pStreak = (this.pStreak || 0) + 1;
+          if (this.pStreak % 10 === 0) this.perfectStreakFx(this.pStreak);
+        } else this.pStreak = 0;
         /* موجب = ضغط بدري، سالب = متأخر */
         this.biasSum += (best.t - st); this.biasN++;
         if (this.hitOffsets.length < 2000) this.hitOffsets.push(best.t - st);
@@ -403,6 +420,7 @@
             this.counts.miss++;
             this.laneMiss[n.lane]++;
             if (this.combo >= 10) this.comboBroken(this.combo);
+            this.pStreak = 0;
             this.combo = 0;
             this.energy -= this.config.practice ? 0 : (this.config.hardcore ? 100 : 8);
             this.showJudgment('miss');
