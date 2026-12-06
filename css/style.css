@@ -708,3 +708,27 @@ body.has-kbd .kbd-hint { display: block; }
 .calib-pad.pulse { transform: scale(1.12); background: rgba(255,61,138,0.4); }
 .calib-count { font-size: 14px; min-height: 20px; margin-bottom: 6px; }
 .calib-result { font-size: 14px; margin: 8px 0; color: #3ddc97; }
+
+/* v2.49: إصلاحات الشاشات الصغيرة (٣٢٠) */
+@media (max-width: 360px) {
+  .home-header { flex-wrap: wrap; gap: 6px; }
+  .home-header .home-tip { flex: 1 1 100%; order: 3; }
+  .home-stats { flex: 1 1 100%; order: 4; text-align: right; }
+  .home-menu { gap: 10px; margin-top: 14px; }
+  .menu-card { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; }
+  .menu-card .menu-icon { font-size: 26px; flex: 0 0 auto; }
+  .menu-card .menu-title { font-size: 18px; }
+  .menu-card .menu-sub { display: none; }
+  .levels-head { flex-wrap: wrap; gap: 8px; }
+  .levels-head .btn { flex: 1 1 100%; }
+  .levels-head .lv-filter { flex: 1 1 100%; }
+  .levels-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 430px) {
+  .home-header { flex-wrap: wrap; gap: 6px; }
+  .home-header .home-tip { flex: 1 1 100%; order: 3; }
+  .home-stats { flex: 1 1 100%; order: 4; text-align: right; }
+  .levels-head { flex-wrap: wrap; gap: 8px; }
+  .levels-head .btn { flex: 1 1 100%; }
+  .levels-head .lv-filter { flex: 1 1 100%; }
+}
