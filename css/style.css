@@ -774,3 +774,8 @@ body.reduce-motion .combo-break, body.reduce-motion #screen-game.break-flash { a
 .perfect-streak { position: absolute; top: 26%; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; font-size: 1.05rem; font-weight: 900; color: #3a2400; background: linear-gradient(90deg, #ffd45a, #fff1a8, #ffd45a); box-shadow: 0 0 22px #ffd45a99; pointer-events: none; z-index: 40; white-space: nowrap; animation: pStreak 1.1s ease-out forwards; }
 @keyframes pStreak { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.8); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -26px) scale(1); } }
 body.reduce-motion .perfect-streak { animation: none; }
+
+/* v2.54: كل نص طاير له خانة مستقلة عشان ما يركبوش على كلمة الحكم (٣٤٪) */
+.perfect-streak { top: 12%; }
+.combo-burst { top: 20%; }
+.combo-break { top: 47%; }
