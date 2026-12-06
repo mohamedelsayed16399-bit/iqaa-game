@@ -349,22 +349,22 @@
       const stars = Object.values(d.bests).reduce((s, b) => s + (b.stars || 0), 0);
       const acc = d.notesTotal ? Math.round(d.notesHit / d.notesTotal * 100) : 0;
       const items = [
-        ['🎮', 'لعبات', this.arNum(d.totalPlays || 0)],
-        ['🎯', 'دقة عامة', this.arNum(acc) + '٪'],
-        ['🎵', 'نغمات مضبوطة', this.arNum(d.notesHit || 0)],
-        ['🔥', 'أطول كومبو', this.arNum(d.bestComboEver || 0)],
-        ['✨', 'أطول سلسلة ممتاز', this.arNum(d.bestPerfectStreak || 0)],
-        ['⭐', 'نجوم', this.arNum(stars) + ' / ' + this.arNum(IQAA.LEVELS.length * 3)],
-        ['🤝', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
-        ['♾️', 'بلا نهاية', this.arNum(d.endlessBest || 0)],
-        ['🌊', 'أبعد موجة', this.arNum(d.endlessWave || 0)],
-        ['⏱️', 'وقت اللعب', (d.playTimeSec || 0) >= 3600 ? this.arNum(Math.floor(d.playTimeSec / 3600)) + ' س و ' + this.arNum(Math.round((d.playTimeSec % 3600) / 60)) + ' د' : this.arNum(Math.round((d.playTimeSec || 0) / 60)) + ' دقيقة'],
-        ['🗓️', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام'],
-        ['📅', 'بتلعب من', d.firstPlayedAt ? this.relTime(d.firstPlayedAt) : '—']
+        ['play', 'لعبات', this.arNum(d.totalPlays || 0)],
+        ['acc', 'دقة عامة', this.arNum(acc) + '٪'],
+        ['note', 'نغمات مضبوطة', this.arNum(d.notesHit || 0)],
+        ['flame', 'أطول كومبو', this.arNum(d.bestComboEver || 0)],
+        ['spark', 'أطول سلسلة ممتاز', this.arNum(d.bestPerfectStreak || 0)],
+        ['star', 'نجوم', this.arNum(stars) + ' / ' + this.arNum(IQAA.LEVELS.length * 3)],
+        ['hold', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
+        ['inf', 'بلا نهاية', this.arNum(d.endlessBest || 0)],
+        ['wave', 'أبعد موجة', this.arNum(d.endlessWave || 0)],
+        ['clock', 'وقت اللعب', this.arNum(Math.round((d.playTimeSec || 0) / 60)) + ' دقيقة'],
+        ['cal', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام'],
+        ['cal', 'بتلعب من', d.firstPlayedAt ? this.relTime(d.firstPlayedAt) : '—']
       ];
       const grid = document.getElementById('prof-grid');
       grid.innerHTML = items.map(it =>
-        '<div class="prof-item"><span class="prof-ico">' + it[0] + '</span>' +
+        '<div class="prof-item"><span class="prof-ico">' + (ICONS[it[0]] || '') + '</span>' +
         '<span class="prof-val">' + it[2] + '</span>' +
         '<span class="prof-label">' + it[1] + '</span></div>'
       ).join('');
@@ -1681,6 +1681,22 @@
         document.getElementById('btn-install').classList.add('hidden');
       });
     }
+  };
+
+  /* أيقونات SVG بدل الإيموجي — مضمونة على أي جهاز ومش معتمدة على خط */
+  const ICON_SVG = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICONS = {
+    play:  ICON_SVG('<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13.5" r="1" fill="currentColor" stroke="none"/>'),
+    acc:   ICON_SVG('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>'),
+    note:  ICON_SVG('<path d="M9 17V6l9-2v11"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="15.5" cy="15.5" r="2.5"/>'),
+    flame: ICON_SVG('<path d="M12 3c3.5 4 5 6.5 5 9a5 5 0 0 1-10 0c0-1.8.8-3.2 2-4.5.4 1.5 1.2 2 2 2.2-.4-2.6.4-5 1-6.7Z"/>'),
+    spark: ICON_SVG('<path d="M12 4l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.3z"/><path d="M18 16l.9 2.1L21 19l-2.1.9L18 22l-.9-2.1L15 19l2.1-.9z"/>'),
+    star:  ICON_SVG('<path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.5 9.6l5.9-.8z"/>'),
+    hold:  ICON_SVG('<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 12V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 12V8a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6v-1.5a1.5 1.5 0 0 1 3 0"/>'),
+    inf:   ICON_SVG('<path d="M7.5 8.5a3.5 3.5 0 1 0 0 7c3 0 6-7 9-7a3.5 3.5 0 1 1 0 7c-3 0-6-7-9-7Z"/>'),
+    wave:  ICON_SVG('<path d="M2.5 14c2 0 2.5-4 4.5-4s2.5 8 4.5 8 2.5-9 4.5-9 2.5 5 4.5 5"/>'),
+    clock: ICON_SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    cal:   ICON_SVG('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>')
   };
 
   IQAA.UI = UI;
