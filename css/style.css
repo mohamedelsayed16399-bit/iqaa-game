@@ -779,3 +779,9 @@ body.reduce-motion .perfect-streak { animation: none; }
 .perfect-streak { top: 12%; }
 .combo-burst { top: 20%; }
 .combo-break { top: 47%; }
+
+/* v2.55: تحذير الطاقة — شريط الطاقة ينبض أحمر لما تبقى أقل من ٣٠٪ */
+#game-hud.danger .hud-energy { box-shadow: 0 0 12px rgba(255,77,94,.85); }
+#game-hud.danger #hud-energy-fill { background: linear-gradient(90deg, #ff4d5e, #ff8a3d); animation: energyDanger .9s ease-in-out infinite; }
+@keyframes energyDanger { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+body.reduce-motion #game-hud.danger #hud-energy-fill { animation: none; }

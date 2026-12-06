@@ -494,6 +494,17 @@
         ctx.fillRect(0, 0, W, H);
       }
 
+      /* تحذير أحمر على الأطراف لما الطاقة تبقى على وشك تخلص */
+      if (!this.config.practice && this.energy <= 30 && this.energy > 0) {
+        const calm = document.body.classList.contains('reduce-motion');
+        const pulse = calm ? 0.55 : 0.5 + 0.5 * Math.sin(performance.now() / 180);
+        const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72);
+        vg.addColorStop(0, 'rgba(255,45,75,0)');
+        vg.addColorStop(1, 'rgba(255,45,75,' + (0.45 * pulse).toFixed(3) + ')');
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
       /* خطوط المسارات */
       for (let i = 0; i < 4; i++) {
         if (this.laneFlash[i] > 0) {
@@ -645,6 +656,8 @@
       }
       this.els.combo.textContent = IQAA.UI.arNum(this.combo);
       this.els.energy.style.width = Math.max(0, this.energy) + '%';
+      const hudWrap = document.getElementById('game-hud');
+      if (hudWrap) hudWrap.classList.toggle('danger', !this.config.practice && this.energy <= 30 && !this.finished);
       if (this.bestTarget && !this.bestBeaten && this.score > this.bestTarget) {
         this.bestBeaten = true;
         const bestEl = document.getElementById('hud-best');

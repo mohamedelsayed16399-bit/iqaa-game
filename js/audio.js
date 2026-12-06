@@ -21,7 +21,9 @@
     nahawand: { name: 'نهاوند', degrees: [0, 2, 3, 5, 7, 8, 11] },
     kurd:     { name: 'كرد',    degrees: [0, 1, 3, 5, 7, 8, 10] },
     rast:     { name: 'راست',   degrees: [0, 2, 4, 5, 7, 9, 10] },
-    bayati:   { name: 'بياتي',  degrees: [0, 1.5, 3, 5, 7, 8, 10] }
+    bayati:   { name: 'بياتي',  degrees: [0, 1.5, 3, 5, 7, 8, 10] },
+    saba:     { name: 'صبا',    degrees: [0, 1.5, 3, 5, 6, 8, 10] },
+    ajam:     { name: 'عجم',    degrees: [0, 2, 4, 5, 7, 9, 11] }
   };
 
   function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -43,7 +45,10 @@
     { id: 'lv13', name: 'رقصة السيوف',    bpm: 196, scale: 'nahawand', root: 52, seed: 1313, bars: 58, diff: 5, desc: 'نحواند حاد زي السيف',      theme: ['#2a1a06', '#120c02'] },
     { id: 'lv14', name: 'النبض الأخير',   bpm: 200, scale: 'kurd',     root: 53, seed: 1414, bars: 60, diff: 5, desc: '٢٠٠ نبضة في الدقيقة',      theme: ['#26060f', '#100307'] },
     { id: 'lv15', name: 'برق القاهرة',    bpm: 204, scale: 'rast',     root: 50, seed: 1515, bars: 62, diff: 5, desc: 'راست سريع زي البرق',       theme: ['#0a2e26', '#031512'] },
-    { id: 'lv16', name: 'فوق السحاب',     bpm: 208, scale: 'hijaz',    root: 55, seed: 1616, bars: 64, diff: 5, desc: 'أسرع من الكل',             theme: ['#2e1a33', '#150a1c'] }
+    { id: 'lv16', name: 'فوق السحاب',     bpm: 208, scale: 'hijaz',    root: 55, seed: 1616, bars: 64, diff: 5, desc: 'أسرع من الكل',             theme: ['#2e1a33', '#150a1c'] },
+    { id: 'lv17', name: 'صبا الليل',      bpm: 212, scale: 'saba',     root: 50, seed: 1717, bars: 66, diff: 5, desc: 'صبا حزين وسريع — مقام جديد', theme: ['#1c0a2e', '#0a0416'] },
+    { id: 'lv18', name: 'عجم الفرح',      bpm: 216, scale: 'ajam',     root: 55, seed: 1818, bars: 68, diff: 5, desc: 'عجم مبهج على ٢١٦',          theme: ['#2e2206', '#150f02'] },
+    { id: 'lv19', name: 'آخر الليل',      bpm: 220, scale: 'saba',     root: 48, seed: 1919, bars: 70, diff: 5, desc: '٢٢٠ نبضة — الحد الأقصى',     theme: ['#2b0410', '#12020a'] }
   ];
 
   const DIFF_NAMES = { 1: 'سهل', 2: 'متوسط', 3: 'صعب', 4: 'أصعب', 5: 'أسطوري' };
