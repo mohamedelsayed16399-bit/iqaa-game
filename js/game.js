@@ -368,6 +368,11 @@
           size: 2 + Math.random() * 4
         });
       }
+      /* حلقة بتتوسّع عند خط الضربة — إحساس إن الضربة وقعت في مكانها */
+      this.particles.push({
+        x: cx, y: cy, vx: 0, vy: 0, life: 1, ring: true,
+        color: this.palette[lane], size: kind === 'perfect' ? 15 : kind === 'good' ? 12 : 9
+      });
     },
 
     frame(ts) {
@@ -457,9 +462,13 @@
         /* جزيئات */
         for (let i = this.particles.length - 1; i >= 0; i--) {
           const p = this.particles[i];
-          p.x += p.vx * dt; p.y += p.vy * dt;
-          p.vy += 300 * dt;
-          p.life -= dt * 1.8;
+          if (p.ring) {
+            p.life -= dt * 2.8;
+          } else {
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            p.vy += 300 * dt;
+            p.life -= dt * 1.8;
+          }
           if (p.life <= 0) this.particles.splice(i, 1);
         }
         this.render(st, dt);
@@ -503,6 +512,16 @@
         vg.addColorStop(0, 'rgba(255,45,75,0)');
         vg.addColorStop(1, 'rgba(255,45,75,' + (0.45 * pulse).toFixed(3) + ')');
         ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      /* توهج بيكبر مع الكومبو — الخلفية بتولّع كل ما تكبّر الكومبو */
+      const comboBoost = Math.min(1, (this.combo || 0) / 50);
+      if (comboBoost > 0.02 && !document.body.classList.contains('reduce-motion')) {
+        const cg = ctx.createRadialGradient(W / 2, hitY, 8, W / 2, hitY, W * 0.95);
+        cg.addColorStop(0, 'rgba(255,201,61,' + (comboBoost * 0.16).toFixed(3) + ')');
+        cg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = cg;
         ctx.fillRect(0, 0, W, H);
       }
 
@@ -632,9 +651,18 @@
         }
       }
 
-      /* جزيئات */
+      /* جزيئات + حلقات الضربة */
       for (const p of this.particles) {
         ctx.globalAlpha = Math.max(0, p.life);
+        if (p.ring) {
+          const rr = p.size + (1 - p.life) * p.size * 2.4;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1 + p.life * 2.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+          ctx.stroke();
+          continue;
+        }
         ctx.fillStyle = p.color;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);

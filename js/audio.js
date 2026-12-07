@@ -49,7 +49,7 @@
     { id: 'lv16', name: 'فوق السحاب',     bpm: 208, scale: 'hijaz',    root: 55, seed: 1616, bars: 64, diff: 5, desc: 'أسرع من الكل',             theme: ['#2e1a33', '#150a1c'] },
     { id: 'lv17', name: 'صبا الليل',      bpm: 212, scale: 'saba',     root: 50, seed: 1717, bars: 66, diff: 5, desc: 'صبا حزين وسريع — مقام جديد', theme: ['#1c0a2e', '#0a0416'] },
     { id: 'lv18', name: 'عجم الفرح',      bpm: 216, scale: 'ajam',     root: 55, seed: 1818, bars: 68, diff: 5, desc: 'عجم مبهج على ٢١٦',          theme: ['#2e2206', '#150f02'] },
-    { id: 'lv19', name: 'آخر الليل',      bpm: 220, scale: 'saba',     root: 48, seed: 1919, bars: 70, diff: 5, desc: '٢٢٠ نبضة — الحد الأقصى',     theme: ['#2b0410', '#12020a'] },
+    { id: 'lv19', name: 'آخر الليل',      bpm: 220, scale: 'saba',     root: 48, seed: 1919, bars: 70, diff: 5, desc: '٢٢٠ نبضة — صبا أغمق وأسرع',     theme: ['#2b0410', '#12020a'] },
     { id: 'lv20', name: 'سيكا وحنين',     bpm: 224, scale: 'sikah',    root: 52, seed: 2020, bars: 72, diff: 5, desc: 'مقام سيكا — جديد تماماً',    theme: ['#0b2033', '#040d17'] },
     { id: 'lv21', name: 'زفة النصر',      bpm: 228, scale: 'rast',     root: 50, seed: 2121, bars: 74, diff: 5, desc: '٢٢٨ نبضة — أسرع حاجة في اللعبة', theme: ['#33230a', '#171002'] }
   ];
