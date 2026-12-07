@@ -1,5 +1,5 @@
 /* إيقاع — Service Worker للعمل بدون إنترنت */
-const CACHE = 'iqaa-game-v76';
+const CACHE = 'iqaa-game-v77';
 const PREFIX = 'iqaa-game-';
 const LEGACY = ['iqaa-v69'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
