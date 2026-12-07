@@ -78,11 +78,13 @@
       this.ctx = new AC();
       const ctx = this.ctx;
 
+      /* المستويات المحفوظة تتقرا قبل ما نبني قنوات الصوت، عشان ترجع من أول لحظة */
+      try { const st = IQAA.Store.get().settings; this.musicVol = st.musicVol == null ? 1 : st.musicVol; this.sfxVol = st.sfxVol == null ? 1 : st.sfxVol; if (st.volume != null) this.volume = st.volume; } catch (e) { /* نكمل بالافتراضي */ }
+
       this.master = ctx.createGain();
       this.master.gain.value = this.volume;
 
       /* قناة الموسيقى وقناة المؤثرات — كل واحدة ليها مستوى لوحدها */
-      try { const st = IQAA.Store.get().settings; this.musicVol = st.musicVol == null ? 1 : st.musicVol; this.sfxVol = st.sfxVol == null ? 1 : st.sfxVol; } catch (e) { /* نكمل بالافتراضي */ }
       this.musicGain = ctx.createGain(); this.musicGain.gain.value = this.musicVol;
       this.sfxGain = ctx.createGain(); this.sfxGain.gain.value = this.sfxVol;
       this.musicGain.connect(this.master);
