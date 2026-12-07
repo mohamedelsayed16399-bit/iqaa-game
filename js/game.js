@@ -7,7 +7,14 @@
     sunset: ['#ff6b3d', '#ffb03d', '#ff3d5e', '#c93dff'],
     candy: ['#7d5cff', '#ff7ad9', '#5cc8ff', '#ffd95c']
   };
-  const WINDOWS = { perfect: 0.07, good: 0.14, ok: 0.21 };
+  const BASE_WINDOWS = { perfect: 0.07, good: 0.14, ok: 0.21 };
+  /* نافذة أوسع اختيارية من الإعدادات — أسهل على الموبايل */
+  let WINDOWS = Object.assign({}, BASE_WINDOWS);
+  function applyWindows() {
+    let easy = false;
+    try { easy = !!IQAA.Store.get().settings.easyTiming; } catch (e) {}
+    WINDOWS = easy ? { perfect: 0.10, good: 0.19, ok: 0.28 } : Object.assign({}, BASE_WINDOWS);
+  }
   const JUDGE_TEXT = { perfect: 'مثالية!', good: 'جيدة', ok: 'مقبولة', miss: 'فائتة' };
   const LANE_SHAPES = ['●', '■', '▲', '◆'];
   const SCORES = { perfect: 300, good: 150, ok: 60 };
@@ -125,6 +132,7 @@
       this.laneHits = [0, 0, 0, 0];
       this.laneMiss = [0, 0, 0, 0];
       this.biasSum = 0; this.biasN = 0;
+      applyWindows();
       this.energy = 100;
       this.finished = false;
       this.particles = [];
