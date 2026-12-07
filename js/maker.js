@@ -203,6 +203,9 @@
         if (this.els.preset.value) this.applyPreset(this.els.preset.value);
         this.els.preset.value = '';
       });
+      const gridEl = document.getElementById('maker-grid');
+      if (gridEl) gridEl.addEventListener('scroll', () => this.updateScrollState(), { passive: true });
+      window.addEventListener('resize', () => this.updateScrollState());
       this.els.save.addEventListener('click', () => this.saveBeat());
       this.els.playAsGame.addEventListener('click', () => {
         if (!this.hasAnyCell()) { IQAA.UI.toast('ركّب إيقاع الأول — دوس على المربعات'); return; }
@@ -216,6 +219,48 @@
       for (let r = 0; r < ROWS.length; r++)
         for (let s = 0; s < this.steps; s++)
           this.cells[r][s].classList.toggle('on', this.grid[r][s]);
+      this.renderMini();
+      this.updateScrollState();
+    },
+
+    /* خريطة مصغّرة بتوريك الـ١٦ خطوة كلهم مرة واحدة (قراءة بس) */
+    renderMini() {
+      const mini = document.getElementById('maker-mini');
+      if (!mini) return;
+      let out = '';
+      for (let r = 0; r < ROWS.length; r++) {
+        for (let s = 0; s < this.steps; s++) {
+          const on = this.grid[r] && this.grid[r][s];
+          out += '<i class="mini-cell' + (on ? ' on r' + r : '') + '"></i>';
+        }
+      }
+      mini.style.setProperty('--steps', this.steps);
+      mini.innerHTML = out;
+    },
+
+    /* مؤشر «الخطوات ١–٦ من ١٦» + تلاشي على الحد لما فيه خطوات مخفية */
+    updateScrollState() {
+      const g = document.getElementById('maker-grid');
+      const wrap = document.getElementById('maker-grid-wrap');
+      const pos = document.getElementById('maker-pos');
+      if (!g || !wrap || !pos) return;
+      const total = this.steps;
+      let first = 1, last = total;
+      const row = this.cells && this.cells[0];
+      if (row && row.length) {
+        const gr = g.getBoundingClientRect();
+        first = total; last = 1;
+        for (let s = 0; s < row.length; s++) {
+          const r = row[s].getBoundingClientRect();
+          if (r.right > gr.left + 4) { if (s + 1 < first) first = s + 1; }
+          if (r.left < gr.right - 4) { if (s + 1 > last) last = s + 1; }
+        }
+        if (first > last) { first = 1; last = total; }
+      }
+      pos.textContent = 'الخطوات ' + IQAA.UI.arNum(first) + '–' + IQAA.UI.arNum(last) + ' من ' + IQAA.UI.arNum(total);
+      const atEnd = g.scrollLeft + g.clientWidth >= g.scrollWidth - 2;
+      wrap.classList.toggle('at-end', atEnd);
+      wrap.classList.toggle('has-more', g.scrollWidth > g.clientWidth + 2 && !atEnd);
     },
 
     hasAnyCell() {
