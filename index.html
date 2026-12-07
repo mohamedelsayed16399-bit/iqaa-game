@@ -116,7 +116,7 @@
     <div class="missions" id="missions-box"></div>
     <div class="missions" id="week-missions-box"></div>
     <button id="btn-install" class="btn btn-ghost hidden">⬇️ ثبّت اللعبة على جهازك</button>
-    <p class="version-line">نسخة <span id="app-version">2.57</span> — تعمل بدون إنترنت بعد أول تحميل</p>
+    <p class="version-line">نسخة <span id="app-version">2.58</span> — تعمل بدون إنترنت بعد أول تحميل</p>
   </section>
 
   <!-- اختيار المستوى -->
@@ -240,10 +240,10 @@
       </label>
       <button id="maker-clear" class="btn btn-ghost">مسح</button>
       <button id="maker-steps" class="btn btn-ghost">١٦ خطوة</button>
-      <button id="maker-random" class="btn btn-ghost">🎲 عشوائي</button>
+      <button id="maker-random" class="btn btn-ghost"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>عشوائي</button>
       <label class="practice-toggle maker-metro">
         <input type="checkbox" id="maker-metro">
-        <span>🥁 ميترونوم</span>
+        <span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4l4 18H6z"/><path d="M12 9l4 4"/></svg>ميترونوم</span>
       </label>
       <select id="maker-preset" class="maker-preset">
         <option value="">نمط جاهز…</option>
@@ -251,14 +251,17 @@
         <option value="baladi">بلدي</option>
         <option value="saidi">صعيدي</option>
         <option value="malfuf">مالفوف</option>
+        <option value="zaffa">زفة</option>
+        <option value="ayoub">أيوب</option>
+        <option value="samri">سامري</option>
       </select>
     </div>
     <p class="maker-scroll-hint">اسحب الشبكة يمين وشمال عشان توصل لكل الخطوات ←</p>
     <div id="maker-grid" class="maker-grid"></div>
     <div class="maker-actions">
-      <button id="maker-save" class="btn btn-primary">💾 احفظ الإيقاع</button>
-      <button id="maker-play-as-game" class="btn btn-accent">🎮 العب إيقاعك</button>
-      <button id="maker-import" class="btn btn-ghost">📥 الصق كود إيقاع</button>
+      <button id="maker-save" class="btn btn-primary"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><rect x="8" y="13" width="8" height="6"/></svg>احفظ الإيقاع</button>
+      <button id="maker-play-as-game" class="btn btn-accent"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M8 12h3M9.5 10.5v3"/><circle cx="15.5" cy="11.5" r="1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg>العب إيقاعك</button>
+      <button id="maker-import" class="btn btn-ghost"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></svg>الصق كود إيقاع</button>
     </div>
     <h3 class="maker-saved-title">إيقاعاتك المحفوظة</h3>
     <p class="hint-small">كل إيقاع ليه كود — انسخه وابعته لأي حد يفتحه في اللعبة.</p>

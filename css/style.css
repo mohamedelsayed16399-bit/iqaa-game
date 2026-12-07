@@ -741,7 +741,8 @@ body.has-kbd .kbd-hint { display: block; }
   .btn-back { font-size: 13px; padding: 7px 10px; }
   .ach-count, .levels-stars { font-size: 12.5px; white-space: nowrap; }
   /* ١٦ خطوة على ٣٢٠ بتخلي الخلية ١٣ بكسل — نكبر الخلية ونسيب الشبكة تتزحلق */
-  .maker-grid { overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  /* flex: none ضروري — من غيرها الشبكة بتتضغط لصفر لأن overflow بيلغي الحد الأدنى للارتفاع */
+  .maker-grid { flex: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
   .maker-row { grid-template-columns: 44px repeat(16, 28px); gap: 3px; }
   .maker-row-label { font-size: 10.5px; }
   .maker-scroll-hint { display: block; }
@@ -786,3 +787,6 @@ body.reduce-motion .perfect-streak { animation: none; }
 #game-hud.danger #hud-energy-fill { background: linear-gradient(90deg, #ff4d5e, #ff8a3d); animation: energyDanger .9s ease-in-out infinite; }
 @keyframes energyDanger { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
 body.reduce-motion #game-hud.danger #hud-energy-fill { animation: none; }
+
+/* v2.58: أيقونات SVG داخل الأزرار بدل الإيموجي */
+.ico { width: 16px; height: 16px; display: inline-block; vertical-align: -3px; margin-inline-end: 5px; }

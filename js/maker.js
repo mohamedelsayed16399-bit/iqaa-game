@@ -17,7 +17,10 @@
     maqsum: { name: 'مقسوم',  kick: [0, 8],    snare: [2, 6, 12],    hat: [0, 4, 8, 12] },
     baladi: { name: 'بلدي',   kick: [0, 2, 8], snare: [6, 12],       hat: [0, 4, 8, 12] },
     saidi:  { name: 'صعيدي',  kick: [0, 6, 8], snare: [2, 12],       hat: [0, 4, 8, 12] },
-    malfuf: { name: 'مالفوف', kick: [0, 8],    snare: [2, 4, 10, 12], hat: [4, 12] }
+    malfuf: { name: 'مالفوف', kick: [0, 8],    snare: [2, 4, 10, 12], hat: [4, 12] },
+    zaffa:  { name: 'زفة',    kick: [0, 4, 8, 12], snare: [2, 6, 10, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+    ayoub:  { name: 'أيوب',   kick: [0, 2, 8, 10], snare: [4, 12], hat: [0, 4, 8, 12] },
+    samri:  { name: 'سامري',  kick: [0, 6, 8, 14], snare: [3, 11], hat: [0, 4, 8, 12] }
   };
 
   const Maker = {
