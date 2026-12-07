@@ -1,5 +1,8 @@
 /* إيقاع — Service Worker للعمل بدون إنترنت */
-const CACHE = 'iqaa-v69';
+const CACHE = 'iqaa-game-v70';
+const PREFIX = 'iqaa-game-';
+const LEGACY = ['iqaa-v69'];
+function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }
 const ASSETS = [
   './',
   './index.html',
@@ -17,14 +20,14 @@ const ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((c) => c.addAll(ASSETS))
   );
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter(isOwnCache).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
