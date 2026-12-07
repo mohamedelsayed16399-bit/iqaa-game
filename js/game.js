@@ -10,10 +10,21 @@
   const BASE_WINDOWS = { perfect: 0.07, good: 0.14, ok: 0.21 };
   /* نافذة أوسع اختيارية من الإعدادات — أسهل على الموبايل */
   let WINDOWS = Object.assign({}, BASE_WINDOWS);
+  /* إزاحة إدخال الجهاز بالثانية. موجب = اللاعب بيدوس بدري، سالب = متأخر.
+     مصدر واحد للرقم: readOffsetMs() — الإعدادات بتعرض نفس الدالة اللي الحكم بيستخدمها. */
+  let INPUT_OFFSET = 0;
+  let APPLIED_MS = 0;
+  function readOffsetMs() {
+    let v = 0;
+    try { v = +IQAA.Store.get().settings.offset || 0; } catch (e) {}
+    return Math.round(Math.max(-200, Math.min(200, v)));
+  }
   function applyWindows() {
     let easy = false;
     try { easy = !!IQAA.Store.get().settings.easyTiming; } catch (e) {}
     WINDOWS = easy ? { perfect: 0.10, good: 0.19, ok: 0.28 } : Object.assign({}, BASE_WINDOWS);
+    APPLIED_MS = readOffsetMs();
+    INPUT_OFFSET = APPLIED_MS / 1000;
   }
   const JUDGE_TEXT = { perfect: 'مثالية!', good: 'جيدة', ok: 'مقبولة', miss: 'فائتة' };
   const LANE_SHAPES = ['●', '■', '▲', '◆'];
@@ -279,7 +290,8 @@
 
     laneDown(lane) {
       if (!this.running || this.paused || this.finished) return;
-      const st = this.songTime();
+      /* الإزاحة بتتطبق هنا مرة واحدة بس — مكان الحكم الوحيد */
+      const st = this.songTime() + INPUT_OFFSET;
       if (st < -0.5) return;
       this.laneFlash[lane] = 1;
       /* أقرب نغمة في المسار */
@@ -352,6 +364,10 @@
       }
       this.activeHolds[lane] = null;
     },
+
+    /* نفس الرقم اللي الحكم بيستخدمه — الإعدادات بتقرا من هنا */
+    offsetMs() { return readOffsetMs(); },
+    appliedOffsetMs() { return APPLIED_MS; },
 
     showJudgment(kind) {
       const el = this.els.judgment;
@@ -429,7 +445,7 @@
         while (this.noteIdx < this.notes.length) {
           const n = this.notes[this.noteIdx];
           if (n.judged) { this.noteIdx++; continue; }
-          if (st - n.t > WINDOWS.ok) {
+          if (st + INPUT_OFFSET - n.t > WINDOWS.ok) {
             n.judged = true; n.result = 'miss';
             this.counts.miss++;
             this.laneMiss[n.lane]++;
