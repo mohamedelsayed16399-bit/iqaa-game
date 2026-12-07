@@ -31,7 +31,7 @@
 
   /* ---------- تعريف المستويات ---------- */
   const LEVELS = [
-    { id: 'lv1', name: 'أول نبضة',      bpm: 92,  scale: 'nahawand', root: 50, seed: 1101, bars: 24, diff: 1, desc: 'خدها على مهلك',          theme: ['#1a0b3a', '#0b0620'] },
+    { id: 'lv1', name: 'أول نبضة',      bpm: 92,  scale: 'nahawand', root: 50, seed: 1101, bars: 24, diff: 1, introBars: 1, desc: 'خدها على مهلك',          theme: ['#1a0b3a', '#0b0620'] },
     { id: 'lv2', name: 'خطوة خطوة',     bpm: 102, scale: 'bayati',   root: 52, seed: 2202, bars: 28, diff: 2, desc: 'إيقاع بياتي دافي',       theme: ['#2a0e2e', '#12061c'] },
     { id: 'lv3', name: 'نبض المدينة',   bpm: 112, scale: 'hijaz',    root: 50, seed: 3303, bars: 32, diff: 2, desc: 'حجاز على الطريقة المصرية', theme: ['#0e2438', '#07101f'] },
     { id: 'lv4', name: 'إيقاع البلدي',  bpm: 120, scale: 'hijaz',    root: 55, seed: 4404, bars: 32, diff: 3, desc: 'دقات بلدي متزحزحة',       theme: ['#33130a', '#170803'] },
@@ -53,7 +53,8 @@
     { id: 'lv20', name: 'سيكا وحنين',     bpm: 224, scale: 'sikah',    root: 52, seed: 2020, bars: 72, diff: 5, desc: 'مقام سيكا — جديد تماماً',    theme: ['#0b2033', '#040d17'] },
     { id: 'lv21', name: 'زفة النصر',      bpm: 228, scale: 'rast',     root: 50, seed: 2121, bars: 74, diff: 5, desc: '٢٢٨ نبضة على مقام الراست',  theme: ['#33230a', '#171002'] },
     { id: 'lv22', name: 'برق أخير',       bpm: 232, scale: 'hijaz',    root: 53, seed: 2222, bars: 76, diff: 5, desc: 'حجاز على ٢٣٢ — من غير أي وقفة',  theme: ['#0a2a33', '#03121a'] },
-    { id: 'lv23', name: 'الختام',         bpm: 236, scale: 'saba',     root: 48, seed: 2323, bars: 78, diff: 5, desc: '٢٣٦ نبضة — أسرع حاجة في اللعبة', theme: ['#330a1e', '#17040d'] }
+    { id: 'lv23', name: 'الختام',         bpm: 236, scale: 'saba',     root: 48, seed: 2323, bars: 78, diff: 5, desc: '٢٣٦ نبضة — صبا على آخر نفس', theme: ['#330a1e', '#17040d'] },
+    { id: 'lv24', name: 'طلعة الفجر',     bpm: 240, scale: 'nahawand', root: 50, seed: 2424, bars: 80, diff: 5, restEvery: 5, boost: 1.4, fillTo: 7, desc: '٢٤٠ نبضة — نهاوند سريع بدفعات فيها نفس', theme: ['#0a2233', '#040d17'] }
   ];
 
   const DIFF_NAMES = { 1: 'سهل', 2: 'متوسط', 3: 'صعب', 4: 'أصعب', 5: 'أسطوري' };
@@ -321,7 +322,7 @@
     const notes = [];
     const diff = def.diff;
 
-    const introBars = 2;
+    const introBars = (def.introBars != null) ? def.introBars : 2;
     const outroStart = totalSteps - barSteps;
     const chorusStart = Math.floor(def.bars * 0.45) * barSteps;
     const chorusEnd = Math.floor(def.bars * 0.8) * barSteps;
@@ -336,7 +337,8 @@
     };
 
     /* كثافة النغمات المسموحة في البار */
-    const maxNotes = NOTES_PER_BAR[diff] || 4;
+    const boost = def.boost || 1;
+    const maxNotes = (NOTES_PER_BAR[diff] || 4) * boost;
     let lastLane = -1;
 
     for (let bar = 0; bar < def.bars; bar++) {
@@ -382,7 +384,8 @@
 
         /* لحن */
         if (!inIntro) {
-          let melP = (s % 2 === 0 ? 0.34 : 0.14) * density;
+          let melP = (s % 2 === 0 ? 0.34 : 0.14) * density * boost;
+          if (melP > 0.95) melP = 0.95;
           if (inOutro && s > 8) melP = 0;
           if (rnd() < melP) {
             /* مشية على المقام */
@@ -407,6 +410,19 @@
             notes.push({ t, lane: -1, step });
             barNotes++;
           }
+        }
+      }
+
+      /* تعبئة لكثافة مستهدفة في البار — بمسافة ٨th على الأقل بين النغمات عشان تفضل قابلة للضرب */
+      if (def.fillTo && !inIntro && !inOutro) {
+        const used = notes.filter(n => Math.floor(n.step / barSteps) === bar).map(n => n.step % barSteps);
+        for (const s of candidates) {
+          if (barNotes >= def.fillTo) break;
+          if (used.some(u => Math.abs(u - s) < 2)) continue;
+          const step = bar * barSteps + s;
+          notes.push({ t: step * stepDur, lane: -1, step });
+          used.push(s);
+          barNotes++;
         }
       }
 
@@ -459,11 +475,18 @@
       }
     }
 
+    /* استراحة إجبارية: كل كذا بار بار فاضي — الصعوبة من السرعة مش من الطول */
+    let finalNotes = clean;
+    if (def.restEvery) {
+      const barDur = barSteps * stepDur;
+      finalNotes = clean.filter(n => (Math.floor(n.t / barDur) % def.restEvery) !== (def.restEvery - 1));
+    }
+
     return {
       bpm: def.bpm,
       duration: totalSteps * stepDur,
       events: events.sort((a, b) => a.t - b.t),
-      notes: clean
+      notes: finalNotes
     };
   }
 
