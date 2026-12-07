@@ -805,3 +805,13 @@ body.reduce-motion #game-hud.danger #hud-energy-fill { animation: none; }
 }
 .maker-metro input[type=checkbox]:checked { background: var(--accent2); border-color: var(--accent2); }
 .maker-metro input[type=checkbox]:checked::after { transform: translateX(19px); }
+
+/* v2.60: كل هدف لمس ٤٤ بكسل على الأقل على الموبايل (قاعدة محمد) */
+@media (max-width: 430px) {
+  .filter-chip { min-height: 44px; padding: 10px 16px; }
+  .btn-back { min-height: 44px; }
+  .setting-row select, .maker-controls select { min-height: 44px; }
+  .setting-row input[type=range], .maker-controls input[type=range] { height: 44px; }
+  .maker-row { grid-template-columns: 44px repeat(16, 34px); }
+  .maker-cell { min-height: 34px; }
+}
