@@ -210,6 +210,7 @@
     show(id) {
       Object.values(this.screens).forEach(s => s.classList.remove('active'));
       this.screens[id].classList.add('active');
+      document.body.dataset.screen = id;
       if (id === 'home') this.renderHomeStats();
       if (id === 'levels') this.renderLevels();
     },
@@ -221,6 +222,18 @@
 
     toast(msg, ms) {
       const t = document.getElementById('toast');
+      /* شيل الإيموجي من الرسائل — بيطلع مربعات فاضية على أجهزة كتير */
+      msg = String(msg).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+      /* على شاشة الصانع الرسالة بتظهر في شريط فوق الشبكة — مش فوق الخلايا */
+      if (document.body.dataset.screen === 'maker') {
+        const bn = document.getElementById('maker-banner');
+        if (bn) {
+          bn.textContent = msg; bn.classList.remove('is-off');
+          clearTimeout(this._bnTimer);
+          this._bnTimer = setTimeout(() => bn.classList.add('is-off'), ms || 2200);
+          return;
+        }
+      }
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(this._toastTimer);
@@ -266,6 +279,15 @@
       document.getElementById('ach-count').textContent = this.arNum(done) + ' / ' + this.arNum(ACHIEVEMENTS.length);
     },
 
+    /* جمع عربي مبسّط: ١ مفرد، ٢ مثنى، ٣–١٠ جمع، ١١+ مفرد */
+    plural(n, one, two, few) {
+      const v = Math.abs(Math.round(n));
+      if (v === 1) return one;
+      if (v === 2) return two;
+      if (v >= 3 && v <= 10) return few;
+      return one;
+    },
+
     renderHomeStats() {
       this.renderContinue();
       const d = IQAA.Store.get();
@@ -281,17 +303,21 @@
         const hh = Math.floor(rem / 3600000), mm = Math.floor(rem % 3600000 / 60000);
         const todayId = 'daily-' + new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
         const played = !!d.bests[todayId];
-        const streakRisk = !played && (d.dailyStreak || 0) > 1 ? '🔥 سلسلتك ' + this.arNum(d.dailyStreak) + ' أيام هتضيع لو ما لعبتش! · ' : '';
+        const streakRisk = !played && (d.dailyStreak || 0) > 1 ? 'سلسلتك ' + this.arNum(d.dailyStreak) + ' أيام هتضيع لو ما لعبتش! · ' : '';
         const todayBest = played ? d.bests[todayId] : null;
         dsub.textContent = streakRisk + (played ? '✓ لعبت تحدي النهارده' + (todayBest ? ' · نتيجتك: ' + this.arNum(todayBest.score) + ' (' + todayBest.grade + ')' : '') + ' · ' : '') + 'التحدي الجاي بعد ' + this.arNum(hh) + ' س ' + this.arNum(mm) + ' د';
       }
-      el.innerHTML =
-        '🏅 ' + cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '') + '<br>' +
-        '⭐ ' + this.arNum(stars) + ' نجمة · 🎮 ' + this.arNum(d.totalPlays) + ' لعبة' +
-        (d.dailyStreak > 1 ? '<br>🔥 سلسلة التحدي: ' + this.arNum(d.dailyStreak) + ' أيام' : '') +
-        (d.endlessBest ? '<br>♾️ بلا نهاية: ' + this.arNum(d.endlessBest) : '') +
-        (d.bests && d.bests.marathon ? '<br>🏃 ماراثون: ' + this.arNum(d.bests.marathon.score) : '') +
-        (d.lastPlayedAt ? '<br>🕒 آخر لعبة: ' + this.relTime(d.lastPlayedAt) : '');
+      const statRows = [
+        [ICONS.medal, cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '')],
+        [ICONS.star, this.arNum(stars) + ' ' + this.plural(stars, 'نجمة', 'نجمتين', 'نجوم') + ' · ' + this.arNum(d.totalPlays) + ' ' + this.plural(d.totalPlays, 'لعبة', 'لعبتين', 'لعبات')]
+      ];
+      if (d.dailyStreak > 1) statRows.push([ICONS.flame, 'سلسلة التحدي: ' + this.arNum(d.dailyStreak) + ' ' + this.plural(d.dailyStreak, 'يوم', 'يومين', 'أيام')]);
+      if (d.endlessBest) statRows.push([ICONS.inf, 'أفضل نتيجة بلا نهاية: ' + this.arNum(d.endlessBest)]);
+      if (d.bests && d.bests.marathon) statRows.push([ICONS.run, 'ماراثون: ' + this.arNum(d.bests.marathon.score)]);
+      if (d.lastPlayedAt) statRows.push([ICONS.clock, 'آخر لعبة: ' + this.relTime(d.lastPlayedAt)]);
+      el.innerHTML = statRows.map(function (r) {
+        return '<span class="home-stat"><span class="hs-ico">' + r[0] + '</span>' + r[1] + '</span>';
+      }).join('');
       /* سطر تحدي الأسبوع */
       const wsub = document.getElementById('weekly-sub');
       if (wsub) {
@@ -325,7 +351,7 @@
           'ريّح إيدك بين المستويات — الإجهاد بيقلل الدقة.'
         ];
         const dayNum = Math.floor(Date.now() / 86400000);
-        tipEl.textContent = '💡 نصيحة اليوم: ' + TIPS[dayNum % TIPS.length];
+        tipEl.textContent = 'نصيحة اليوم: ' + TIPS[dayNum % TIPS.length];
       }
     },
 
@@ -356,7 +382,7 @@
         ['spark', 'أطول سلسلة ممتاز', this.arNum(d.bestPerfectStreak || 0)],
         ['star', 'نجوم', this.arNum(stars) + ' / ' + this.arNum(IQAA.LEVELS.length * 3)],
         ['hold', 'نغمات مطوّلة', this.arNum(d.holdCount || 0)],
-        ['inf', 'بلا نهاية', this.arNum(d.endlessBest || 0)],
+        ['inf', 'أفضل نتيجة بلا نهاية', this.arNum(d.endlessBest || 0)],
         ['wave', 'أبعد موجة', this.arNum(d.endlessWave || 0)],
         ['clock', 'وقت اللعب', this.arNum(Math.round((d.playTimeSec || 0) / 60)) + ' دقيقة'],
         ['cal', 'سلسلة التحدي', this.arNum(d.dailyStreak || 0) + ' أيام'],
@@ -1696,6 +1722,8 @@
     inf:   ICON_SVG('<path d="M7.5 8.5a3.5 3.5 0 1 0 0 7c3 0 6-7 9-7a3.5 3.5 0 1 1 0 7c-3 0-6-7-9-7Z"/>'),
     wave:  ICON_SVG('<path d="M2.5 14c2 0 2.5-4 4.5-4s2.5 8 4.5 8 2.5-9 4.5-9 2.5 5 4.5 5"/>'),
     clock: ICON_SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    medal: ICON_SVG('<circle cx="12" cy="14" r="6"/><path d="M8 4l2 5M16 4l-2 5M9.5 3h5"/>'),
+    run:   ICON_SVG('<circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l2.5-5.5 3-2-1-4-3 1.2-2 2.8"/><path d="M12.5 11.5l4 2.5 1 4"/>'),
     cal:   ICON_SVG('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/>')
   };
 
