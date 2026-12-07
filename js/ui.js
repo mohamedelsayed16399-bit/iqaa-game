@@ -189,6 +189,11 @@
       });
       this.bindSettings();
       this.bindInstall();
+      /* رسالة مرة واحدة لو الإزاحة القديمة اتصفّرت */
+      if (typeof window.IQAA_CALIB_RESET === 'number') {
+        delete window.IQAA_CALIB_RESET;
+        setTimeout(() => this.toast('المعايرة اتظبطت — اعمل معايرة جديدة من الإعدادات 🎯', 4500), 1400);
+      }
       /* كيبورد شاشة النتائج: مسافة = إعادة، إنتر = التالي، Esc = القائمة */
       window.addEventListener('keydown', (e) => {
         if (!this.screens.results.classList.contains('active')) return;
