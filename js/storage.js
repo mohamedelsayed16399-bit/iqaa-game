@@ -33,7 +33,20 @@
     } catch (e) {
       data = Object.assign({}, defaults);
     }
+    migrateOffset();
     return data;
+  }
+
+  /* migration مرة واحدة: الإزاحة القديمة اتظبطت على سلايدر مكانش بيقراه الحكم،
+     فالرقم اللي فيه ضجيج. بنصفّره ونعلم عليه، واللاعب يعاير من جديد على كونترول شغّال. */
+  function migrateOffset() {
+    const st = data.settings;
+    if (st.offsetMigrated) return;
+    const had = Math.round(+st.offset || 0);
+    st.offset = 0;
+    st.offsetMigrated = true;
+    if (had !== 0) { try { window.IQAA_CALIB_RESET = had; } catch (e) {} }
+    save();
   }
 
   function save() {
@@ -248,6 +261,7 @@
       if (!obj || typeof obj !== 'object' || !obj.settings || !obj.bests) throw new Error('كود مش صالح');
       data = Object.assign({}, defaults, obj);
       data.settings = Object.assign({}, defaults.settings, obj.settings || {});
+    data.settings.offsetMigrated = true;
       save();
     },
     touchDaily(todayStr) {
