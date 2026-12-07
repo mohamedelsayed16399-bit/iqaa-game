@@ -148,7 +148,7 @@
           const pd = window.IQAA_PENDING_DUEL;
           window.IQAA_PENDING_DUEL = null;
           setTimeout(() => this.startDuel(pd.levelIndex, pd.rivalScore), 300);
-        } else if (!IQAA.Store.get().settings.tutorialSeen) setTimeout(() => this.showTutorial(), 450);
+        } else if (!IQAA.Store.get().settings.tutorialSeen) { this._pendingStart = true; setTimeout(() => this.showTutorial(), 450); }
       });
       document.getElementById('btn-duel').addEventListener('click', () => this.shareDuel());
       document.getElementById('btn-continue').addEventListener('click', () => {
@@ -305,7 +305,7 @@
         const played = !!d.bests[todayId];
         const streakRisk = !played && (d.dailyStreak || 0) > 1 ? 'سلسلتك ' + this.arNum(d.dailyStreak) + ' أيام هتضيع لو ما لعبتش! · ' : '';
         const todayBest = played ? d.bests[todayId] : null;
-        dsub.textContent = streakRisk + (played ? '✓ لعبت تحدي النهارده' + (todayBest ? ' · نتيجتك: ' + this.arNum(todayBest.score) + ' (' + todayBest.grade + ')' : '') + ' · ' : '') + 'التحدي الجاي بعد ' + this.arNum(hh) + ' س ' + this.arNum(mm) + ' د';
+        dsub.textContent = streakRisk + (played ? '✓ لعبت تحدي النهارده' + (todayBest ? ' · نتيجتك: ' + this.arNum(todayBest.score) + ' (' + todayBest.grade + ')' : '') + ' · ' : '') + 'التحدي الجاي بعد ' + (hh ? this.arNum(hh) + ' ' + this.plural(hh, 'ساعة', 'ساعتين', 'ساعات') + ' و' : '') + this.arNum(mm) + ' ' + this.plural(mm, 'دقيقة', 'دقيقتين', 'دقايق');
       }
       const statRows = [
         [ICONS.medal, cur.name + (next ? ' (' + this.arNum(d.xp || 0) + '/' + this.arNum(next.xp) + ' خبرة)' : '')],
@@ -1337,6 +1337,13 @@
       document.getElementById('tutorial').classList.add('hidden');
       IQAA.Store.updateSettings({ tutorialSeen: true });
       this.renderHomeStats();
+      /* اللاعب دوس «ابدأ» عشان يلعب — نكمّل على طول بدل ما نرجّعه للرئيسية */
+      const pending = this._pendingStart;
+      this._pendingStart = false;
+      if (pending) {
+        const i = this.nextLevelIndex();
+        if (i !== null) this.startLevel(i);
+      }
     },
 
     bindTutorial() {
@@ -1600,6 +1607,11 @@
           this.toast(shapes.checked ? 'كل مسار ليه شكل مميز دلوقتي 🔷' : 'رجعنا للألوان بس');
         });
       }
+      const easy = document.getElementById('set-easy');
+      if (easy) {
+        easy.checked = !!s.easyTiming;
+        easy.onchange = () => IQAA.Store.updateSettings({ easyTiming: easy.checked });
+      }
       const mir = document.getElementById('set-mirror');
       if (mir) {
         mir.checked = !!s.mirror;
@@ -1644,7 +1656,7 @@
         }
       });
       document.getElementById('btn-calibrate-timing').addEventListener('click', () => this.calibrate());
-      document.getElementById('btn-tutorial').addEventListener('click', () => this.showTutorial());
+      document.getElementById('btn-tutorial').addEventListener('click', () => { this._pendingStart = false; this.showTutorial(); });
     },
 
     calibrate() {
