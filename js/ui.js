@@ -213,11 +213,37 @@
       document.body.dataset.screen = id;
       if (id === 'home') this.renderHomeStats();
       if (id === 'levels') this.renderLevels();
+      if (id === 'settings') this.refreshOffsetRow();
+    },
+
+    /* صف الإزاحة بيقرا نفس الرقم اللي الحكم بيستخدمه */
+    refreshOffsetRow() {
+      const off = document.getElementById('set-offset');
+      const offVal = document.getElementById('set-offset-val');
+      if (!off || !offVal) return;
+      const applied = (IQAA.Game && IQAA.Game.offsetMs) ? IQAA.Game.offsetMs() : (+IQAA.Store.get().settings.offset || 0);
+      off.value = applied;
+      offVal.textContent = this.offsetLabel(applied);
     },
 
     arNum(n) {
       try { return Number(n).toLocaleString('ar-EG'); }
       catch (e) { return String(n); }
+    },
+
+    /* الوسيط: رقم في النص، ما بيتأثرش بدوسة شاذة واحدة */
+    median(arr) {
+      const a = arr.filter(x => typeof x === 'number' && isFinite(x)).slice().sort((x, y) => x - y);
+      if (!a.length) return 0;
+      const m = Math.floor(a.length / 2);
+      return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+    },
+
+    /* نفس الرقم اللي الحكم بيستخدمه، مع معناه */
+    offsetLabel(ms) {
+      const v = Math.round(ms);
+      if (!v) return this.arNum(0) + ' (مفيش إزاحة)';
+      return (v > 0 ? '+' : '−') + this.arNum(Math.abs(v)) + (v > 0 ? ' (بتدوس بدري)' : ' (بتدوس متأخر)');
     },
 
     toast(msg, ms) {
@@ -1521,8 +1547,9 @@
         });
       }
       vol.value = Math.round(s.volume * 100);
-      off.value = s.offset;
-      offVal.textContent = this.arNum(s.offset);
+      const appliedOff = (IQAA.Game && IQAA.Game.offsetMs) ? IQAA.Game.offsetMs() : s.offset;
+      off.value = appliedOff;
+      offVal.textContent = this.offsetLabel(appliedOff);
       flash.checked = !!s.flash;
       const light = document.getElementById('set-light');
       this.applyTheme(s.theme);
@@ -1586,7 +1613,7 @@
       }
       off.addEventListener('input', () => {
         IQAA.Store.updateSettings({ offset: +off.value });
-        offVal.textContent = this.arNum(+off.value);
+        offVal.textContent = this.offsetLabel(IQAA.Game.offsetMs());
       });
       flash.addEventListener('change', () => {
         IQAA.Store.updateSettings({ flash: flash.checked });
@@ -1662,7 +1689,7 @@
     calibrate() {
       IQAA.Audio.init();
       const eng = IQAA.Audio;
-      const bpm = 100, beatsN = 8;
+      const bpm = 100, beatsN = 10;
       const interval = 60 / bpm;
       const t0 = eng.now() + 0.6;
       const taps = [];
@@ -1692,12 +1719,14 @@
           if (Math.abs(bestD) < 0.3) diffs.push(bestD);
         }
         if (!diffs.length) { this.toast('الضغطات بعيدة عن التكات — جرب تاني'); return; }
-        const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
-        const ms = Math.round(-avg * 1000 / 5) * 5;
+        /* الوسيط مش المتوسط: دوسة شاذة واحدة ما تلوّحش المعايرة كلها */
+        const med = this.median(diffs);
+        const ms = Math.round(-med * 1000 / 5) * 5;
         IQAA.Store.updateSettings({ offset: ms });
-        document.getElementById('set-offset').value = ms;
-        document.getElementById('set-offset-val').textContent = this.arNum(ms);
-        this.toast('اتظبط التعويض على ' + this.arNum(ms) + ' مللي ثانية ✅', 3000);
+        const applied = IQAA.Game.offsetMs();
+        document.getElementById('set-offset').value = applied;
+        document.getElementById('set-offset-val').textContent = this.offsetLabel(applied);
+        this.toast('اتظبط التعويض على ' + this.arNum(applied) + ' مللي ثانية ✅', 3000);
       }, (0.6 + beatsN * interval + 0.6) * 1000);
     },
 
