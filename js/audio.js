@@ -51,7 +51,9 @@
     { id: 'lv18', name: 'عجم الفرح',      bpm: 216, scale: 'ajam',     root: 55, seed: 1818, bars: 68, diff: 5, desc: 'عجم مبهج على ٢١٦',          theme: ['#2e2206', '#150f02'] },
     { id: 'lv19', name: 'آخر الليل',      bpm: 220, scale: 'saba',     root: 48, seed: 1919, bars: 70, diff: 5, desc: '٢٢٠ نبضة — صبا أغمق وأسرع',     theme: ['#2b0410', '#12020a'] },
     { id: 'lv20', name: 'سيكا وحنين',     bpm: 224, scale: 'sikah',    root: 52, seed: 2020, bars: 72, diff: 5, desc: 'مقام سيكا — جديد تماماً',    theme: ['#0b2033', '#040d17'] },
-    { id: 'lv21', name: 'زفة النصر',      bpm: 228, scale: 'rast',     root: 50, seed: 2121, bars: 74, diff: 5, desc: '٢٢٨ نبضة — أسرع حاجة في اللعبة', theme: ['#33230a', '#171002'] }
+    { id: 'lv21', name: 'زفة النصر',      bpm: 228, scale: 'rast',     root: 50, seed: 2121, bars: 74, diff: 5, desc: '٢٢٨ نبضة على مقام الراست',  theme: ['#33230a', '#171002'] },
+    { id: 'lv22', name: 'برق أخير',       bpm: 232, scale: 'hijaz',    root: 53, seed: 2222, bars: 76, diff: 5, desc: 'حجاز على ٢٣٢ — لسه فيه نفس',  theme: ['#0a2a33', '#03121a'] },
+    { id: 'lv23', name: 'الختام',         bpm: 236, scale: 'saba',     root: 48, seed: 2323, bars: 78, diff: 5, desc: '٢٣٦ نبضة — أسرع حاجة في اللعبة', theme: ['#330a1e', '#17040d'] }
   ];
 
   const DIFF_NAMES = { 1: 'سهل', 2: 'متوسط', 3: 'صعب', 4: 'أصعب', 5: 'أسطوري' };
